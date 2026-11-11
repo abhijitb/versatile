@@ -3,6 +3,7 @@
  * Front-end stylesheet entry point.
  */
 
+@use 'theme-base';
 @use 'main-styles';
 @use 'header-footer';
 @use 'sidebar' as sidebar-styles;
@@ -14,3 +15,8 @@
 @use 'abstracts/functions';
 @use 'components/navigation';
 @use 'skin/magazine';
+
+// Formerly inline <style> blocks printed after this stylesheet; kept last so
+// the cascade is unchanged.
+@use 'comments';
+@use 'error-404' as error-404-styles;

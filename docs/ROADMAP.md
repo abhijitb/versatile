@@ -1,6 +1,6 @@
 # Versatile Theme Roadmap
 
-_Last reviewed: 2026-11-12 against `main` @ `03a8ae9`._
+_Last reviewed: 2026-11-12 against `main` @ `0705970` (plus Phase 1 completion)._
 
 Status markers: `[x]` done · `[~]` partly done · `[ ]` not started. Items marked
 **(verify)** are implemented but need a run on a live WordPress install to
@@ -21,7 +21,7 @@ The product goal is to let users create either a personal or business website wi
 
 | Phase | Status | Notes |
 |---|---|---|
-| 1. Stabilize the foundation | **Mostly done** | Inline CSS/JS in `comments.php` and `404.php`, oversized `style.css` and dead CSS remain |
+| 1. Stabilize the foundation | **Done** | Only live-site checks (WooCommerce on/off, `WP_DEBUG`) remain, tracked under (verify) |
 | Magazine-grid redesign (added) | **Done** | Blog, single, search, header, shop, product, cart, checkout, comments |
 | 2. Editor-managed sites (patterns) | **Not started** | Largest remaining block of work |
 | 3. Accessibility, WooCommerce, performance | **Partly done** | WooCommerce UX largely done; focus traps, reduced motion, fonts/icons open |
@@ -38,7 +38,7 @@ The theme is a classic/hybrid theme (PHP template hierarchy + `theme.json`) with
 - A full WooCommerce skin: shop toolbar and category pills, built-in product sidebar, single product, notices, mini cart, block cart/checkout, star ratings, sale/sold-out states
 - One asset pipeline: `assets/*/src` → `assets/*/dist` via `npm run build` (Sass modules + Webpack); the redesign lives in `assets/css/src/skin/`
 
-What still blocks a release: leftover inline CSS/JS in two templates, legacy CSS weight, missing block patterns, accessibility gaps in overlays, CDN fonts/icons, plugin-territory code in `functions.php`, and packaging/i18n/docs.
+What still blocks a release: legacy CSS weight (now all in the pipeline, much of it overridden by the skin), missing block patterns, accessibility gaps in overlays, CDN fonts/icons, plugin-territory code in `functions.php`, and packaging/i18n/docs.
 
 ## Architecture Decisions
 
@@ -144,10 +144,10 @@ Delivered on `design/magazine-grid`, merged into `main`.
 - [x] Remove duplicate WooCommerce style loading; `woocommerce.css` loads only on WooCommerce pages.
 - [x] Create a compiled editor stylesheet and reference it through `add_editor_style()`.
 - [x] Use generated assets in production.
-- [ ] Move the inline `<style>` block in `comments.php` (~415 lines) into SCSS. Its `.comment-form input { width: 100% }` rule already caused a bug.
-- [ ] Move the inline `<style>` (~300 lines) and `<script>` in `404.php` into the pipeline.
-- [ ] Reduce root `style.css` (~900 lines) to the theme header plus essential compatibility rules; move the rest into SCSS.
-- [ ] Remove dead CSS: legacy `.site-type-*` rules (site-type detection is gone), and the unused WooCommerce `star` `@font-face` inline style (stars are SVG now).
+- [x] Move the inline `<style>` block in `comments.php` into `assets/css/src/comments.css` and its `<script>` into `assets/js/src/comments.js`. The client-only "Like" button (a counter that never persisted) was removed; Share now uses the native share sheet or copies the comment link, with no `alert()`.
+- [x] Move the inline `<style>` and `<script>` in `404.php` into `assets/css/src/error-404.css` and `assets/js/src/error-404.js`; the hover effect is now CSS, and the `onclick` handlers are gone from both templates.
+- [x] Reduce root `style.css` to the theme header; its rules moved to `assets/css/src/theme-base.css`, loaded first in `main.scss` so the cascade is unchanged.
+- [x] Remove dead CSS: legacy `.site-type-*` and `.header-minimal` rules, and the unused WooCommerce `star` `@font-face` inline style.
 
 ### Phase 1 Acceptance Criteria
 
@@ -159,7 +159,7 @@ Delivered on `design/magazine-grid`, merged into `main`.
 - [~] No PHP notices or fatal errors with WooCommerce active or inactive. All PHP files pass `php -l`; **(verify)** with `WP_DEBUG` on, WooCommerce on and off.
 - [x] The homepage has no placeholder links or nonfunctional forms.
 - [x] Editor styles load in the block editor.
-- [~] Front-end CSS and JavaScript are generated from the documented source entry points. True for the pipeline; inline template CSS/JS above still bypasses it.
+- [x] Front-end CSS and JavaScript are generated from the documented source entry points; no template prints inline CSS or JS.
 
 ## Phase 2: Editor-Managed Personal and Business Sites
 
@@ -244,7 +244,7 @@ Newsletter and contact patterns should default to a valid contact-page CTA. Docu
 - [~] Avoid loading WooCommerce assets on unrelated pages where safe. `wc-cart-fragments` is intentionally global for the header cart (see Decision 7).
 - [ ] Self-host Inter and Manrope (front end and editor currently use the Google Fonts CDN), or offer a system-font default.
 - [ ] Replace Font Awesome 6 (full CDN stylesheet, ~35 distinct icons used) with small inline SVG icons.
-- [ ] Remove unused legacy CSS and JavaScript (legacy stylesheets are overridden by the skin rather than removed).
+- [ ] Remove unused legacy CSS and JavaScript. Legacy stylesheets (`theme-base.css`, `main-styles.css`, `comments.css`, `error-404.css`, …) are overridden by the skin rather than removed. `theme-base.css` is mostly portfolio/services/stats/testimonial sections that no template outputs, and the 404 and comment styles still use the old palette.
 - [ ] Test responsive images, lazy loading, layout shift, and mobile Core Web Vitals.
 
 ## Phase 4: Quality and Release Readiness
@@ -306,7 +306,7 @@ Required by Decision 5 and WordPress.org theme review. Move these to a companion
 
 ## Next Implementation Batches
 
-1. **Finish Phase 1.** Move the `comments.php` and `404.php` inline CSS/JS into the pipeline; slim `style.css`; delete the dead `.site-type-*` and star-font code.
+1. ~~**Finish Phase 1.**~~ Done.
 2. **Release quick wins.** Set `Requires at least: 6.6`; raise WooCommerce image sizes; new screenshot; generate `.pot`; add `.distignore` and a ZIP script; move the plugin-territory code out.
 3. **Accessibility.** Focus traps for the search overlay and mobile menu; `prefers-reduced-motion`; contrast audit of all colour schemes; My Account pages.
 4. **Performance.** Self-host fonts; replace Font Awesome with inline SVG; prune legacy CSS.

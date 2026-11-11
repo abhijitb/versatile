@@ -2,6 +2,8 @@ import './archive-view-toggle';
 import './author-filter';
 import './single-post';
 import './cart-sync';
+import './comments';
+import './error-404';
 
 /**
  * Main JavaScript file for Versatile theme

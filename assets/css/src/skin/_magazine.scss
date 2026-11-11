@@ -673,9 +673,7 @@ a {
     }
 }
 
-.posts-grid,
-.site-type-personal .posts-grid,
-.site-type-business .posts-grid {
+.posts-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 40px 28px;
@@ -1871,8 +1869,8 @@ a {
 
 // -----------------------------------------------------------------------------
 // Comment form fixes
-// comments.php prints inline CSS (".comment-form input { width: 100% }")
-// after the stylesheet, so these selectors carry extra specificity.
+// comments.css (loaded after the skin) sets ".comment-form input { width: 100% }",
+// so these selectors carry extra specificity.
 // -----------------------------------------------------------------------------
 
 .comment-respond {

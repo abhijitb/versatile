@@ -562,37 +562,6 @@ img {
 }
 
 /* ===================================
-   MINIMAL HEADER LAYOUT
-   =================================== */
-
-.header-minimal .header-minimal {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 0;
-}
-
-.site-type-personal.header-minimal .site-header {
-    background: transparent;
-    border-bottom: none;
-    box-shadow: none;
-    position: relative;
-}
-
-.site-type-personal.header-minimal .site-title {
-    font-size: 2rem;
-}
-
-.site-type-personal.header-minimal .nav-menu {
-    gap: 20px;
-}
-
-.site-type-personal.header-minimal .nav-menu a {
-    font-weight: normal;
-    color: var(--text-muted);
-}
-
-/* ===================================
    MAIN CONTENT
    =================================== */
 
@@ -607,16 +576,6 @@ img {
     grid-template-columns: repeat(2, 1fr);
     gap: 30px;
     margin-bottom: 40px;
-}
-
-/* Personal/Blog Layout */
-.site-type-personal .posts-grid {
-    grid-template-columns: repeat(2, 1fr);
-}
-
-/* Business Layout */
-.site-type-business .posts-grid {
-    grid-template-columns: repeat(2, 1fr);
 }
 
 /* Post Cards */
