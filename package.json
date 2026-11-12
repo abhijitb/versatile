@@ -18,7 +18,9 @@
     "lint": "npm run lint:css && npm run lint:js && npm run lint:php",
     "format:css": "stylelint 'assets/css/src/**/*.scss' --fix",
     "format:js": "eslint 'assets/js/src/**/*.js' --fix",
-    "format": "npm run format:css && npm run format:js"
+    "format": "npm run format:css && npm run format:js",
+    "pot": "wp i18n make-pot . languages/versatile.pot --domain=versatile --exclude=node_modules,vendor,build,release,assets/js/dist",
+    "zip": "npm run build && npm run pot && bash build/zip.sh"
   },
   "keywords": [
     "wordpress",

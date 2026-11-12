@@ -235,7 +235,7 @@ Newsletter and contact patterns should default to a valid contact-page CTA. Docu
 - [~] Mini-cart and mobile cart behavior. The desktop dropdown and live sync are done; **(verify)** the mobile full-screen dropdown has a clear way to close.
 - [x] Empty and populated shop sidebars (built-in filters when the widget area is empty or unused)
 - [x] Theme color and typography controls (accent drives buttons, badges, stars, notices)
-- [ ] Raise WooCommerce image sizes: `thumbnail_image_width` is 150 and `single_image_width` is 300, but the grid shows ~300px and single products ~600px, so images look soft. Use ~600 and ~1000, then regenerate thumbnails.
+- [x] Raise WooCommerce image sizes to `thumbnail_image_width` 600 and `single_image_width` 1000. **(verify)** that existing product images were regenerated (WooCommerce does it in the background; otherwise use Regenerate Thumbnails or `wp media regenerate`).
 - [ ] **(verify)** The whole site with WooCommerce deactivated.
 
 ### Performance
@@ -259,16 +259,16 @@ Newsletter and contact patterns should default to a valid contact-page CTA. Docu
 
 ### Compatibility and internationalization
 
-- [ ] Align the declared WordPress minimum with the `theme.json` features used: `theme.json` is version 3 (WordPress 6.6+) but `style.css` says `Requires at least: 5.0`.
+- [x] Align the declared WordPress minimum with `theme.json` version 3: `Requires at least: 6.6` (also in `docs/installation.md`).
 - [ ] Test against the current stable WordPress release and supported PHP versions.
 - [ ] Update `Tested up to` at release time (currently 6.8).
 - [~] Make all user-facing strings translatable with the `versatile` text domain. Most are; the featured-image cleanup admin page in `functions.php` has hardcoded English.
-- [ ] Generate `languages/versatile.pot`.
+- [x] Generate `languages/versatile.pot` (`npm run pot`, needs WP-CLI; also run by `npm run zip`).
 - [ ] Verify child-theme behavior and template overrides.
 
 ### Plugin-territory code (added)
 
-Required by Decision 5 and WordPress.org theme review. Move these to a companion plugin or remove them:
+Required by Decision 5 and WordPress.org theme review. Move these to a companion plugin or remove them. **Deferred:** kept in the theme for now; to be decided at the end of the roadmap.
 
 - [ ] Featured-image cleanup admin page, admin notice and bulk data changes (`functions.php`)
 - [ ] HTTP security headers (`versatile_security_headers`)
@@ -289,8 +289,8 @@ Required by Decision 5 and WordPress.org theme review. Move these to a companion
 - [ ] Update `docs/tideline-design-direction.md` (Fraunces/Newsreader) or mark it superseded by the magazine-grid direction.
 - [ ] Archive the historical fix notes (`*-FIX.md`, `SIDEBAR-CSS-ORGANIZATION.md`) under `docs/archive/`.
 - [ ] Replace the placeholder `CHANGELOG.md` (single 1.0.0 entry dated 2024) with real entries, including the redesign.
-- [ ] Replace `screenshot.png` (1944×1438, old design) with a 1200×900 capture of the new design.
-- [ ] Add `.distignore` and an `npm run zip` (or similar) script that builds a production ZIP with compiled assets and no dev files.
+- [ ] Replace `screenshot.png` (1944×1438, old design) with a 1200×900 capture of the new design. Needs demo content first: on the local site the lead post has no featured image and the posts are lorem ipsum.
+- [x] Add `.distignore` and `npm run zip` (`build/zip.sh`): builds assets, regenerates the `.pot` and writes `release/versatile-<version>.zip` without dev files.
 - [ ] Review `style.css` tags against implemented features (e.g. `portfolio`, `custom-header`).
 
 ### Release Acceptance Criteria
@@ -307,7 +307,7 @@ Required by Decision 5 and WordPress.org theme review. Move these to a companion
 ## Next Implementation Batches
 
 1. ~~**Finish Phase 1.**~~ Done.
-2. **Release quick wins.** Set `Requires at least: 6.6`; raise WooCommerce image sizes; new screenshot; generate `.pot`; add `.distignore` and a ZIP script; move the plugin-territory code out.
+2. **Release quick wins.** Done except the new screenshot (needs demo content). The plugin-territory code stays in the theme for now and will be decided at the end.
 3. **Accessibility.** Focus traps for the search overlay and mobile menu; `prefers-reduced-motion`; contrast audit of all colour schemes; My Account pages.
 4. **Performance.** Self-host fonts; replace Font Awesome with inline SVG; prune legacy CSS.
 5. **Phase 2 patterns.** Pattern category, reusable sections, then personal and business starter layouts.

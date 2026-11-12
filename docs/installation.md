@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- WordPress 5.0 or higher
+- WordPress 6.6 or higher
 - PHP 7.4 or higher
 - Node.js 16+ (for development)
 - npm or yarn (for development)
