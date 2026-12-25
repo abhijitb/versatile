@@ -11,92 +11,70 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Google Fonts stylesheet URL.
+ *
+ * Filterable so sites can point the front end at self-hosted font files
+ * instead of the Google Fonts CDN.
+ *
+ * @return string
+ */
+function versatile_get_google_fonts_url() {
+	return apply_filters(
+		'versatile_google_fonts_url',
+		'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap'
+	);
+}
+
+/**
+ * Font source selected in the Customizer.
+ *
+ * 'google' loads Inter/Manrope from the CDN; 'system' skips them entirely
+ * and uses the system font stack built into the stylesheet.
+ *
+ * @return string 'google' or 'system'.
+ */
+function versatile_fonts_source() {
+	return get_theme_mod( 'versatile_fonts_source', 'google' );
+}
+
+/**
  * Enqueue theme styles and scripts.
  */
 function versatile_enqueue_assets() {
 	$theme_version = wp_get_theme()->get( 'Version' );
 
-	// Enqueue Font Awesome.
-	wp_enqueue_style(
-		'font-awesome',
-		'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-		array(),
-		'6.4.0'
-	);
+	// Enqueue theme fonts: Inter (body) and Manrope (headings).
+	if ( 'google' === versatile_fonts_source() ) {
+		wp_enqueue_style(
+			'versatile-fonts',
+			versatile_get_google_fonts_url(),
+			array(),
+			$theme_version
+		);
+	}
 
 	// Enqueue main stylesheet.
 	wp_enqueue_style(
 		'versatile-style',
 		get_stylesheet_uri(),
-		array( 'font-awesome' ),
+		array(),
 		$theme_version
 	);
 
-	// Enqueue compiled CSS if exists, otherwise fallback to individual files.
-	$main_css_path = get_template_directory() . '/assets/css/dist/main.css';
-	if ( file_exists( $main_css_path ) ) {
-		wp_enqueue_style(
-			'versatile-main',
-			get_template_directory_uri() . '/assets/css/dist/main.css',
-			array( 'versatile-style' ),
-			$theme_version
-		);
-	} else {
-		// Fallback to individual CSS files.
-		$css_files = array(
-			'main-styles',
-			'header-footer',
-			'sidebar',
-			'archive',
-			'author',
-			'search',
-			'woocommerce',
-		);
+	wp_enqueue_style(
+		'versatile-main',
+		VERSATILE_THEME_URI . '/assets/css/dist/main.css',
+		array( 'versatile-style' ),
+		$theme_version
+	);
 
-		foreach ( $css_files as $css_file ) {
-			$css_path = get_template_directory() . '/assets/css/src/' . $css_file . '.css';
-			if ( file_exists( $css_path ) ) {
-				wp_enqueue_style(
-					'versatile-' . $css_file,
-					get_template_directory_uri() . '/assets/css/src/' . $css_file . '.css',
-					array( 'versatile-style' ),
-					$theme_version
-				);
-			}
-		}
-	}
-
-	// Enqueue compiled JS if exists, otherwise fallback to individual files.
-	$main_js_path = get_template_directory() . '/assets/js/dist/main.js';
-	if ( file_exists( $main_js_path ) ) {
-		wp_enqueue_script(
-			'versatile-main',
-			get_template_directory_uri() . '/assets/js/dist/main.js',
-			array( 'jquery' ),
-			$theme_version,
-			true
-		);
-	} else {
-		// Fallback to individual JS files.
-		$js_files = array(
-			'main',
-			'archive-view-toggle',
-			'author-filter',
-		);
-
-		foreach ( $js_files as $js_file ) {
-			$js_path = get_template_directory() . '/assets/js/src/' . $js_file . '.js';
-			if ( file_exists( $js_path ) ) {
-				wp_enqueue_script(
-					'versatile-' . $js_file,
-					get_template_directory_uri() . '/assets/js/src/' . $js_file . '.js',
-					array( 'jquery' ),
-					$theme_version,
-					true
-				);
-			}
-		}
-	}
+	wp_enqueue_script(
+		'versatile-main',
+		VERSATILE_THEME_URI . '/assets/js/dist/main.js',
+		array( 'jquery' ),
+		$theme_version,
+		true
+	);
 
 	// Enqueue comment reply script on single posts.
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {

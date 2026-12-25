@@ -2,17 +2,24 @@
     "extends": [
         "stylelint-config-standard-scss"
     ],
+    "plugins": [
+        "@stylistic/stylelint-plugin"
+    ],
     "rules": {
-        "indentation": 4,
-        "string-quotes": "single",
-        "declaration-block-trailing-semicolon": "always",
-        "declaration-colon-space-after": "always",
-        "declaration-colon-space-before": "never",
-        "block-opening-brace-space-before": "always",
+        "@stylistic/scss/indentation": 4,
+        "@stylistic/scss/string-quotes": "single",
+        "@stylistic/scss/declaration-block-trailing-semicolon": "always",
+        "@stylistic/scss/declaration-colon-space-after": "always",
+        "@stylistic/scss/declaration-colon-space-before": "never",
+        "@stylistic/scss/block-opening-brace-space-before": "always",
         "selector-pseudo-element-colon-notation": "double",
-        "scss/at-import-partial-extension": "never",
+        "scss/at-import-partial-extension-disallowed-list": [
+            "scss"
+        ],
         "scss/dollar-variable-colon-space-after": "always",
-        "scss/dollar-variable-colon-space-before": "never"
+        "scss/dollar-variable-colon-space-before": "never",
+        "selector-class-pattern": "^(?:[a-z][a-z0-9]*)(?:(?:-|__|--)[a-z0-9]+)*$|^widget_[a-z_]+$|^woocommerce-[A-Za-z0-9-]+$|^(?:single_add_to_cart_button|added_to_cart|cart_totals|product_title|product_meta|payment_methods?|place_order)$",
+        "selector-id-pattern": "^(?:[a-z][a-z0-9]*)(?:-[a-z0-9]+)*$|^place_order$"
     },
     "ignoreFiles": [
         "assets/css/dist/**/*.css",

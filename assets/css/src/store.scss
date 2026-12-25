@@ -1,0 +1,6 @@
+/*!
+ * WooCommerce-specific styles, loaded only on store pages.
+ */
+
+@use 'woocommerce';
+@use 'skin/store';

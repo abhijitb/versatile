@@ -1,0 +1,1713 @@
+// =============================================================================
+// Magazine skin — WooCommerce.
+// Loaded last in store.scss.
+// =============================================================================
+
+/* stylelint-disable selector-class-pattern, selector-id-pattern, no-descending-specificity */
+
+$ink: var(--ink, #111318);
+$muted: var(--text-muted);
+$line: var(--border-color);
+$chip: var(--secondary-color);
+$accent: var(--primary-color);
+$accent-hover: var(--primary-hover);
+$pill: var(--radius-pill, 999px);
+
+.woocommerce-page .site-main,
+.woocommerce .site-main {
+    padding-top: 48px;
+    padding-bottom: 96px;
+}
+
+.woocommerce-products-header {
+    margin-bottom: 24px;
+    padding: 0;
+    background: none;
+    border: 0;
+
+    &__title {
+        margin: 0;
+        font-size: clamp(2.25rem, 5vw, 3rem);
+        letter-spacing: -0.03em;
+    }
+}
+
+.woocommerce-breadcrumb {
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: $muted;
+
+    a {
+        color: $muted;
+    }
+}
+
+// Toolbar: result count left, sorting right (wrapper added in PHP).
+// Prefixed with .woocommerce to beat the plugin's float rules.
+.woocommerce .shop-toolbar,
+.shop-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin: 8px 0 0;
+
+    .woocommerce-result-count,
+    .woocommerce-ordering {
+        float: none;
+        margin: 0;
+    }
+}
+
+.shop-category-pills {
+    margin-top: 8px;
+    margin-bottom: 24px;
+}
+
+.woocommerce-result-count {
+    margin: 0;
+    font-size: 14px;
+    color: $muted;
+}
+
+.woocommerce .woocommerce-ordering select,
+.woocommerce select.orderby {
+    appearance: none;
+    width: auto;
+    min-width: 220px;
+    height: 44px;
+    margin: 0;
+    padding: 0 44px 0 18px;
+    border: 1px solid #dadde3;
+    border-radius: $pill;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111318' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    background-size: 12px;
+    font-family: var(--font-family-base);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 42px;
+    color: $ink;
+    box-shadow: none;
+    cursor: pointer;
+
+    &:hover {
+        border-color: $ink;
+    }
+
+    &:focus {
+        border-color: $accent;
+        outline: 2px solid $accent;
+        outline-offset: 2px;
+    }
+}
+
+.woocommerce ul.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 40px 24px;
+    margin: 32px 0 0;
+    padding: 0;
+
+    &::before,
+    &::after {
+        display: none;
+    }
+
+    li.product {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        float: none;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        position: relative;
+        overflow: visible;
+        text-align: left;
+
+        &:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .woocommerce-loop-product__link {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: $ink;
+        }
+
+        img {
+            width: 100%;
+            margin: 0;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 18px;
+            background: var(--background-alt);
+        }
+
+        &:hover img {
+            transform: none;
+        }
+
+        .woocommerce-loop-product__title {
+            margin: 4px 0 0;
+            padding: 0;
+            font-family: var(--font-family-base);
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0;
+            line-height: 1.35;
+            color: $ink;
+        }
+
+        .price {
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            font-size: 16px;
+            font-weight: 600;
+            color: $ink;
+
+            del {
+                color: $muted;
+                font-weight: 400;
+            }
+
+            ins {
+                text-decoration: none;
+            }
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: static;
+            width: 100%;
+            min-height: 44px;
+            margin: auto 0 0; // Pin to the card bottom so buttons align per row.
+            padding: 0 16px;
+            border: 1px solid $accent;
+            border-radius: $pill;
+            background: $accent;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 1;
+            transform: none;
+            box-shadow: none;
+
+            &:hover,
+            &:focus-visible {
+                border-color: $accent-hover;
+                background: $accent-hover;
+                color: #fff;
+            }
+
+            &.loading {
+                opacity: 0.7;
+                pointer-events: none;
+            }
+
+            // After a successful AJAX add: light teal with a tick.
+            &.added {
+                border-color: rgb(15 118 110 / 30%);
+                background: rgb(15 118 110 / 10%);
+                color: $accent;
+
+                &::after {
+                    content: '';
+                    width: 14px;
+                    height: 14px;
+                    background-color: currentcolor;
+                    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+                }
+
+                &:hover {
+                    border-color: $accent;
+                    background: $accent;
+                    color: #fff;
+                }
+            }
+        }
+
+        // "View cart" link WooCommerce inserts after an AJAX add: a quiet
+        // text link, not a second button.
+        .added_to_cart {
+            display: inline-flex;
+            align-self: center;
+            align-items: center;
+            gap: 4px;
+            margin: 2px 0 0;
+            padding: 6px 4px;
+            border: 0;
+            background: none;
+            color: $accent;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+
+            &::after {
+                content: '→';
+                transition: transform 0.15s ease;
+            }
+
+            &:hover {
+                background: none;
+                color: $accent-hover;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+
+                &::after {
+                    transform: translateX(2px);
+                }
+            }
+        }
+    }
+}
+
+.woocommerce span.onsale,
+.woocommerce span.soldout {
+    top: 14px;
+    left: 14px;
+    right: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 5px 10px;
+    border-radius: $pill;
+    background: $accent;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+// Pagination
+.woocommerce nav.woocommerce-pagination {
+    margin-top: 56px;
+
+    ul {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        border: 0;
+
+        li {
+            border: 0;
+            overflow: visible;
+        }
+
+        li a,
+        li span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid $line;
+            border-radius: $pill;
+            background: #fff;
+            color: $ink;
+            font-weight: 600;
+        }
+
+        li span.current {
+            background: $ink;
+            border-color: $ink;
+            color: #fff;
+        }
+
+        li a:hover {
+            border-color: $ink;
+            background: #fff;
+            color: $ink;
+        }
+    }
+}
+
+// Single product
+.woocommerce div.product {
+    .woocommerce-product-gallery__image img,
+    .woocommerce-product-gallery img {
+        border-radius: 20px;
+    }
+
+    .product_title {
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        letter-spacing: -0.03em;
+    }
+
+    p.price,
+    span.price {
+        color: $ink;
+        font-size: 1.375rem;
+        font-weight: 600;
+    }
+
+    form.cart {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+
+        .quantity input,
+        input[type='number'] {
+            height: 52px;
+            border: 1px solid #dadde3;
+            border-radius: $pill;
+        }
+
+        .single_add_to_cart_button {
+            min-height: 52px;
+            padding: 0 32px;
+            border: 0;
+            border-radius: $pill;
+            background: $accent;
+            color: #fff;
+            font-weight: 600;
+
+            &:hover {
+                background: $accent-hover;
+            }
+        }
+    }
+
+    .woocommerce-tabs ul.tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0;
+        border: 0;
+
+        &::before {
+            display: none;
+        }
+
+        li {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+
+            &::before,
+            &::after {
+                display: none;
+            }
+
+            a {
+                display: inline-flex;
+                align-items: center;
+                min-height: 44px;
+                padding: 0 18px;
+                border: 1px solid $line;
+                border-radius: $pill;
+                color: $ink;
+                font-weight: 500;
+            }
+
+            &.active a {
+                background: $ink;
+                border-color: $ink;
+                color: #fff;
+            }
+        }
+    }
+}
+
+// Cart / checkout
+.woocommerce-cart table.cart,
+.woocommerce table.shop_table {
+    border: 1px solid $line;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.cart_totals,
+.woocommerce-checkout-review-order {
+    padding: 28px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--background-alt);
+    box-shadow: none;
+}
+
+.woocommerce a.button,
+.woocommerce button.button,
+.woocommerce input.button,
+.wc-proceed-to-checkout .checkout-button,
+.woocommerce #place_order {
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: $pill;
+    background: $accent;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: none;
+
+    &:hover {
+        background: $accent-hover;
+        color: #fff;
+    }
+}
+
+.woocommerce form .form-row input.input-text,
+.woocommerce form .form-row textarea,
+.woocommerce form .form-row select {
+    min-height: 46px;
+    padding: 10px 16px;
+    border: 1px solid #dadde3;
+    border-radius: 12px;
+}
+
+.shop-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 28px 24px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--background-alt);
+    box-shadow: none;
+
+    .widget ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .widget li {
+        padding: 12px 0;
+        border-top: 1px solid $line;
+        font-size: 15px;
+    }
+
+    .widget {
+        margin: 0;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .widget-title,
+    .wp-block-heading {
+        margin: 0 0 12px;
+        padding: 0;
+        border: 0;
+        font-family: var(--font-family-base);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+
+        &::after {
+            display: none;
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Shop layout: content + sidebar (listings and single products)
+// -----------------------------------------------------------------------------
+
+.shop-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 48px;
+
+    .shop-content {
+        flex: 999 1 600px;
+        min-width: 0;
+    }
+
+    > .shop-sidebar {
+        flex: 1 1 260px;
+        max-width: 300px;
+
+        @media (width <= 960px) {
+            max-width: none;
+        }
+    }
+}
+
+.widget-area.shop-sidebar {
+    // Product search (WooCommerce widget markup).
+    // Compact 44px pill. Margins are forced off: other stylesheets give the
+    // input a bottom margin, which made the pill taller and lifted the text.
+    .woocommerce-product-search {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 44px;
+        margin: 0;
+        padding: 3px 3px 3px 16px;
+        border: 1px solid $line;
+        border-radius: $pill;
+        background: #fff;
+
+        &:focus-within {
+            outline: 2px solid $accent;
+            outline-offset: 2px;
+        }
+
+        > label.screen-reader-text {
+            margin: 0;
+        }
+
+        .search-field {
+            box-sizing: border-box;
+            flex: 1;
+            min-width: 0;
+            height: 36px;
+            margin: 0 !important;
+            padding: 0;
+            text-overflow: ellipsis;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            font-size: 14px;
+            line-height: 36px;
+            color: $ink;
+            box-shadow: none;
+            appearance: none;
+
+            &::placeholder {
+                color: $muted;
+                opacity: 1;
+            }
+
+            &::-webkit-search-decoration,
+            &::-webkit-search-cancel-button {
+                appearance: none;
+            }
+
+            &:focus {
+                outline: none;
+                box-shadow: none;
+            }
+        }
+
+        // Icon-only button so the field keeps its width; the button's text
+        // stays in the DOM (font-size: 0) as its accessible name.
+        button {
+            flex: none;
+            width: 36px;
+            height: 36px;
+            min-height: 0;
+            margin: 0 !important;
+            padding: 0;
+            border: 0;
+            border-radius: $pill !important;
+            background: $accent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center / 16px no-repeat !important;
+            color: transparent;
+            font-size: 0;
+            line-height: 0;
+            box-shadow: none;
+
+            &:hover {
+                background-color: $accent-hover !important;
+            }
+        }
+
+        input[type='hidden'] {
+            display: none;
+        }
+    }
+
+    // Categories with counts.
+    .product-categories {
+        li {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 4px 12px;
+
+            a {
+                color: $ink;
+                font-weight: 500;
+
+                &:hover {
+                    color: $accent;
+                }
+            }
+
+            .count {
+                font-size: 13px;
+                color: $muted;
+            }
+
+            &.current-cat > a {
+                color: $accent;
+                font-weight: 600;
+            }
+        }
+
+        .children {
+            flex-basis: 100%;
+            margin-top: 4px;
+            padding-left: 12px;
+
+            li {
+                padding: 6px 0;
+                border: 0;
+            }
+        }
+    }
+
+    // Top rated / product list.
+    .product_list_widget {
+        li {
+            display: grid;
+            grid-template-columns: 56px minmax(0, 1fr);
+            column-gap: 12px;
+            align-items: center;
+
+            a {
+                display: contents;
+                color: $ink;
+                font-weight: 500;
+                line-height: 1.35;
+            }
+
+            img {
+                grid-row: span 3;
+                width: 56px;
+                height: 56px;
+                margin: 0;
+                float: none;
+                border-radius: 12px;
+                object-fit: cover;
+            }
+
+            .product-title {
+                font-size: 14px;
+            }
+
+            .star-rating {
+                margin: 4px 0 2px;
+                font-size: 11px;
+                color: $accent;
+            }
+
+            // Regular price 14px; sale scale comes from the shared price rule.
+            > .amount,
+            > .woocommerce-Price-amount {
+                font-size: 14px;
+                font-weight: 600;
+                color: $ink;
+            }
+
+            del,
+            ins {
+                font-size: 14px;
+            }
+
+            ins {
+                font-size: calc(14px * 1.15);
+            }
+        }
+    }
+
+    // Price filter slider.
+    .widget_price_filter {
+        .price_slider_wrapper {
+            padding-top: 6px;
+        }
+
+        .ui-slider {
+            position: relative;
+            height: 4px;
+            margin: 8px 8px 20px;
+            border: 0;
+            border-radius: $pill;
+            background: $line;
+        }
+
+        .ui-slider-range {
+            position: absolute;
+            height: 100%;
+            border-radius: $pill;
+            background: $accent;
+        }
+
+        .ui-slider-handle {
+            position: absolute;
+            top: 50%;
+            width: 18px;
+            height: 18px;
+            margin: -9px 0 0 -9px;
+            border: 2px solid #fff;
+            border-radius: $pill;
+            background: $accent;
+            box-shadow: 0 1px 4px rgb(17 19 24 / 25%);
+            cursor: grab;
+            outline: none;
+
+            &:focus-visible {
+                outline: 2px solid $accent;
+                outline-offset: 2px;
+            }
+        }
+
+        .price_slider_amount {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 14px;
+            color: $muted;
+            text-align: left;
+
+            .price_label {
+                order: -1;
+            }
+
+            .button {
+                float: none;
+                min-height: 36px;
+                padding: 0 16px;
+                border: 0;
+                border-radius: $pill;
+                background: $accent;
+                color: #fff;
+                font-size: 13px;
+                font-weight: 600;
+
+                &:hover {
+                    background: $accent-hover;
+                }
+            }
+
+            .clear {
+                display: none;
+            }
+        }
+    }
+
+    // Active filters.
+    .widget_layered_nav_filters ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        li {
+            padding: 0;
+            border: 0;
+
+            a {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 6px 12px;
+                border-radius: $pill;
+                background: $chip;
+                color: $ink;
+                font-size: 13px;
+            }
+        }
+    }
+}
+
+// Phones: two-up product grid.
+@media (width <= 600px) {
+    .woocommerce ul.products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 12px;
+
+        li.product {
+            .woocommerce-loop-product__title,
+            .price {
+                font-size: 14px;
+            }
+
+            img {
+                border-radius: 14px;
+            }
+
+            .button {
+                min-height: 40px;
+                padding: 0 10px;
+                font-size: 13px;
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Single product
+// -----------------------------------------------------------------------------
+
+.single-product div.product {
+    position: relative;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    column-gap: 48px;
+
+    // Legacy CSS makes div.product a 2-col grid; full-width rows for these.
+    > .woocommerce-tabs,
+    > .related,
+    > .upsells,
+    > .up-sells {
+        grid-column: 1 / -1;
+    }
+
+    .product_title {
+        margin: 0 0 12px;
+        font-size: clamp(1.75rem, 3vw, 2.5rem);
+        line-height: 1.12;
+    }
+
+    p.price ins,
+    span.price ins {
+        text-decoration: none;
+    }
+
+    .summary {
+        padding-left: 0;
+    }
+
+    .woocommerce-product-details__short-description {
+        font-size: 16px;
+        line-height: 1.7;
+        color: $muted;
+    }
+
+    .stock {
+        font-size: 14px;
+        font-weight: 600;
+        color: $accent;
+    }
+
+    .product_meta {
+        font-size: 14px;
+        color: $muted;
+
+        > span {
+            display: block;
+            margin-top: 6px;
+        }
+    }
+
+    // Gallery.
+    .woocommerce-product-gallery {
+        position: relative;
+    }
+
+    .woocommerce-product-gallery__trigger {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        z-index: 2;
+        width: 40px;
+        height: 40px;
+        border-radius: $pill;
+        background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23111318' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center / 18px no-repeat;
+        box-shadow: 0 2px 8px rgb(17 19 24 / 15%);
+        font-size: 0;
+        color: transparent;
+        overflow: hidden;
+
+        img,
+        span,
+        &::before,
+        &::after {
+            display: none !important;
+        }
+    }
+
+    .flex-control-thumbs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin: 12px 0 0;
+        padding: 0;
+
+        li {
+            width: auto;
+            margin: 0;
+            float: none;
+        }
+
+        img {
+            border-radius: 12px;
+            opacity: 0.6;
+            transition: opacity 0.15s ease;
+
+            &:hover,
+            &.flex-active {
+                opacity: 1;
+            }
+        }
+    }
+
+    // Tabs panel.
+    .woocommerce-tabs {
+        margin-top: 56px;
+
+        .panel {
+            max-width: 760px;
+            margin: 24px 0 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            box-shadow: none;
+            font-size: 16px;
+            line-height: 1.75;
+
+            > h2:first-child {
+                margin: 0 0 12px;
+                font-size: 1.375rem;
+            }
+        }
+    }
+}
+
+// Related / upsells: compact row so the main product keeps focus.
+.woocommerce div.product .related.products,
+.woocommerce div.product .upsells.products,
+.woocommerce .related.products,
+.woocommerce .upsells.products {
+    margin-top: 64px;
+    padding-top: 40px;
+    border-top: 1px solid $line;
+
+    > h2 {
+        margin: 0 0 20px;
+        font-size: 1.375rem;
+        text-align: left;
+    }
+
+    ul.products {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 28px 20px;
+        margin-top: 0;
+
+        @media (width <= 600px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px 12px;
+        }
+
+        li.product {
+            gap: 6px;
+
+            img {
+                border-radius: 14px;
+            }
+
+            .woocommerce-loop-product__title {
+                font-size: 14px;
+                text-align: left;
+            }
+
+            .price {
+                font-size: 14px;
+            }
+
+            .button {
+                min-height: 38px;
+                margin-top: auto;
+                font-size: 13px;
+            }
+
+            .onsale {
+                top: 10px;
+                left: 10px;
+                font-size: 11px;
+            }
+        }
+    }
+}
+
+@media (width <= 768px) {
+    .single-product div.product {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Notices (added to cart, info, errors)
+// -----------------------------------------------------------------------------
+
+.woocommerce-notices-wrapper:empty {
+    display: none;
+}
+
+.woocommerce .woocommerce-message,
+.woocommerce .woocommerce-info,
+.woocommerce .woocommerce-error,
+.woocommerce-page .woocommerce-message,
+.woocommerce-page .woocommerce-info,
+.woocommerce-page .woocommerce-error {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 0 0 24px;
+    padding: 12px 12px 12px 48px;
+    border: 1px solid rgb(15 118 110 / 22%);
+    border-left-width: 1px;
+    border-radius: 14px;
+    background: rgb(15 118 110 / 7%);
+    color: $ink;
+    font-size: 15px;
+    line-height: 1.5;
+    list-style: none;
+    box-shadow: none;
+
+    // WooCommerce focuses notices for screen readers; no visible ring.
+    &:focus {
+        outline: none;
+    }
+
+    // Replace the plugin icon font with an inline SVG.
+    &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 16px;
+        width: 20px;
+        height: 20px;
+        margin-top: -10px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l2.5 2.5L16 9.5'/%3E%3C/svg%3E") center / 20px no-repeat;
+        font-family: inherit;
+        color: transparent;
+    }
+
+    &::after {
+        display: none;
+    }
+
+    .button,
+    a.button {
+        order: 2;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        margin: 0 0 0 auto;
+        padding: 0 16px;
+        float: none;
+        border: 0;
+        border-radius: $pill;
+        background: $accent;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+
+        &:hover {
+            background: $accent-hover;
+            color: #fff;
+        }
+    }
+
+    a:not(.button) {
+        color: $accent;
+        font-weight: 600;
+    }
+}
+
+.woocommerce .woocommerce-info,
+.woocommerce-page .woocommerce-info {
+    border-color: $line;
+    background: var(--background-alt);
+
+    &::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6170' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E");
+    }
+}
+
+// Errors are a <ul> of <li>: stack the lines, icon top-aligned.
+.woocommerce .woocommerce-error,
+.woocommerce-page .woocommerce-error {
+    display: block;
+    border-color: #f1c4c4;
+    background: #fdf3f3;
+    color: #8a1f1f;
+
+    &::before {
+        top: 14px;
+        margin-top: 0;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c53030' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5h.01'/%3E%3C/svg%3E");
+    }
+
+    li {
+        margin: 0;
+        padding: 0;
+    }
+
+    li + li {
+        margin-top: 4px;
+    }
+}
+
+@media (width <= 600px) {
+    .woocommerce .woocommerce-message,
+    .woocommerce-page .woocommerce-message,
+    .woocommerce .woocommerce-info,
+    .woocommerce-page .woocommerce-info {
+        &::before {
+            top: 14px;
+            margin-top: 0;
+        }
+
+        a.button,
+        .button {
+            margin-left: 0;
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Star ratings
+// The plugin stylesheet (and its icon font) is disabled by the theme, so
+// stars are drawn with an SVG mask tinted by the accent colour.
+// -----------------------------------------------------------------------------
+
+$star-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'/%3E%3C/svg%3E");
+$star-empty: #d3d7dd;
+
+// Display: <div class="star-rating"><span style="width:90%">Rated …</span></div>
+.star-rating {
+    position: relative;
+    display: inline-block;
+    width: 5.5em;
+    height: 1.1em;
+    font-size: 14px;
+    line-height: 1;
+    overflow: hidden;
+    vertical-align: middle;
+
+    &::before,
+    span::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 5.5em;
+        mask: $star-svg left center / 1.1em 1.1em repeat-x;
+    }
+
+    &::before {
+        background-color: $star-empty;
+    }
+
+    span {
+        position: absolute;
+        inset: 0 auto 0 0;
+        overflow: hidden;
+        font-size: 0; // Hide "Rated x out of 5" (aria-label carries it).
+
+        &::before {
+            background-color: $accent;
+            font-size: 14px;
+        }
+    }
+}
+
+.woocommerce-product-rating {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    font-size: 14px;
+
+    .woocommerce-review-link {
+        color: $muted;
+    }
+}
+
+// Review form picker: <p class="stars"><span><a class="star-1">1 of 5 stars</a>…
+.comment-form-rating {
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+}
+
+p.stars {
+    margin: 0 0 20px;
+    line-height: 1;
+
+    > span {
+        display: inline-flex;
+        gap: 4px;
+    }
+
+    a {
+        position: relative;
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        overflow: hidden;
+        border-radius: 6px;
+        color: transparent;
+        font-size: 0;
+        text-decoration: none;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background-color: $star-empty;
+            mask: $star-svg center / contain no-repeat;
+            transition: background-color 0.1s ease;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $accent;
+            outline-offset: 2px;
+        }
+    }
+
+    // Selected value: fill up to the active star.
+    &.selected a::before {
+        background-color: $accent;
+    }
+
+    &.selected a.active ~ a::before {
+        background-color: $star-empty;
+    }
+
+    // Hover preview (wins over the selection while hovering).
+    > span:hover a::before {
+        background-color: $accent;
+    }
+
+    > span:hover a:hover ~ a::before {
+        background-color: $star-empty;
+    }
+}
+
+// Reviews tab content.
+#reviews {
+    .woocommerce-Reviews-title {
+        margin: 0 0 12px;
+        font-size: 1.375rem;
+    }
+
+    .woocommerce-noreviews {
+        color: $muted;
+    }
+
+    .comment-reply-title {
+        display: block;
+        margin: 24px 0 6px;
+        font-family: var(--font-family-heading);
+        font-size: 1.125rem;
+        font-weight: 700;
+    }
+
+    .comment-notes {
+        font-size: 14px;
+        color: $muted;
+    }
+
+    .commentlist {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            padding: 20px 0;
+            border-bottom: 1px solid $line;
+        }
+
+        .comment_container {
+            display: flex;
+            gap: 14px;
+        }
+
+        img.avatar {
+            flex: none;
+            width: 44px;
+            height: 44px;
+            border-radius: $pill;
+        }
+
+        .comment-text {
+            flex: 1;
+            min-width: 0;
+
+            .star-rating {
+                float: right;
+            }
+
+            .meta {
+                margin: 0 0 6px;
+                font-size: 14px;
+                color: $muted;
+
+                strong {
+                    color: $ink;
+                }
+            }
+        }
+    }
+
+    textarea,
+    input[type='text'],
+    input[type='email'] {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #dadde3;
+        border-radius: 12px;
+        font: inherit;
+        font-size: 16px;
+    }
+
+    .form-submit input[type='submit'] {
+        min-height: 48px;
+        padding: 0 28px;
+        border: 0;
+        border-radius: $pill;
+        background: $accent;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Block checkout / cart: checkboxes and primary button
+// -----------------------------------------------------------------------------
+
+// "body" prefix: beats wc-blocks-style regardless of load order.
+body .wc-block-components-checkbox {
+    label {
+        position: relative;
+        display: inline-flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    .wc-block-components-checkbox__input[type='checkbox'] {
+        appearance: none;
+        position: relative;
+        flex: none;
+        width: 20px;
+        height: 20px;
+        min-height: 0;
+        margin: 1px 0 0;
+        padding: 0;
+        border: 1.5px solid #b9bec8;
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: none;
+        cursor: pointer;
+
+        &:checked {
+            border-color: $accent;
+            background: $accent;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $accent;
+            outline-offset: 2px;
+        }
+    }
+
+    // Tick sits over the box; shown only when checked.
+    .wc-block-components-checkbox__mark {
+        position: absolute;
+        top: 4px;
+        left: 3px;
+        display: none;
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        fill: #fff;
+        pointer-events: none;
+    }
+
+    .wc-block-components-checkbox__input:checked + .wc-block-components-checkbox__mark {
+        display: block;
+    }
+
+    .wc-block-components-checkbox__label {
+        font-size: 15px;
+        line-height: 22px;
+    }
+}
+
+body .wc-block-checkout__add-note {
+    margin: 8px 0 12px;
+
+    .wc-block-components-checkbox__label {
+        font-weight: 600;
+    }
+}
+
+.wc-block-components-textarea,
+.wc-block-checkout__add-note + .wc-block-components-textarea {
+    width: 100%;
+    min-height: 96px;
+    padding: 12px 16px;
+    border: 1px solid #dadde3 !important;
+    border-radius: 12px !important;
+    font-family: var(--font-family-base);
+    font-size: 15px;
+    line-height: 1.5;
+
+    &:focus {
+        border-color: $accent !important;
+        outline: 2px solid $accent;
+        outline-offset: 0;
+    }
+}
+
+.wc-block-components-checkout-place-order-button,
+.wc-block-cart__submit-button {
+    min-height: 52px;
+    border: 0;
+    border-radius: $pill !important;
+    background: $accent !important;
+    color: #fff !important;
+    font-size: 16px;
+    font-weight: 600;
+
+    &:hover {
+        background: $accent-hover !important;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Sold out
+// -----------------------------------------------------------------------------
+
+.woocommerce span.soldout {
+    position: absolute;
+    z-index: 2;
+    background: #b91c1c; // Dark red; white text ≈ 6.5:1.
+    box-shadow: 0 1px 3px rgb(17 19 24 / 20%);
+}
+
+.woocommerce ul.products li.product.outofstock {
+    img {
+        opacity: 0.8;
+        filter: grayscale(0.4);
+    }
+
+    .button.is-soldout {
+        border-color: #dadde3;
+        background: #fff;
+        color: $ink;
+
+        &:hover,
+        &:focus-visible {
+            border-color: $ink;
+            background: #fff;
+            color: $ink;
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Price scale (one rule everywhere)
+// Each context sets the size of a regular price; on sale, the struck-through
+// original keeps exactly that size and the sale price is 1.15× and bolder.
+// Selectors match the legacy ones (e.g. ".woocommerce div.product .price
+// del { font-size: 1.2rem }", which also hit related products) so these win.
+// -----------------------------------------------------------------------------
+
+.woocommerce div.product .summary p.price,
+.woocommerce div.product .summary span.price {
+    font-size: 1.375rem;
+}
+
+.woocommerce .price,
+.woocommerce div.product .price,
+.woocommerce ul.products li.product .price,
+.woocommerce div.product ul.products li.product .price,
+.product_list_widget li,
+.woocommerce-mini-cart-item .quantity,
+.search-result__price {
+    del,
+    del .amount {
+        margin-right: 0.35em;
+        font-size: 1em;
+        font-weight: 400;
+        color: $muted;
+        opacity: 1;
+    }
+
+    ins {
+        font-size: 1.15em;
+        font-weight: 700;
+        line-height: 1; // Don't grow the line box: price rows stay level.
+        color: $ink;
+        text-decoration: none;
+
+        .amount {
+            font-size: 1em;
+        }
+    }
+
+    .amount {
+        font-size: inherit;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// My Account
+// Unboxed two-column layout: pill navigation + plain content panel. The legacy
+// woocommerce.css wraps both in white cards with shadows; the skin flattens
+// them so the account pages read like the rest of the magazine design.
+// -----------------------------------------------------------------------------
+
+.woocommerce-account .woocommerce {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 48px;
+
+    .woocommerce-MyAccount-navigation {
+        flex: 1 1 220px;
+        max-width: 260px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+
+        ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        li {
+            border: 0;
+        }
+
+        a {
+            display: block;
+            margin: 0 0 4px;
+            padding: 10px 16px;
+            border-radius: $pill;
+            color: $muted;
+            font-weight: 600;
+            text-decoration: none;
+
+            &:hover,
+            &:focus-visible {
+                color: $ink;
+            }
+
+            &:focus-visible {
+                outline: 2px solid $accent;
+                outline-offset: 2px;
+            }
+        }
+
+        .is-active a {
+            background: $chip;
+            color: $accent;
+
+            &:hover,
+            &:focus-visible {
+                color: $accent;
+            }
+        }
+    }
+
+    .woocommerce-MyAccount-content {
+        flex: 999 1 600px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+
+        h2,
+        h3 {
+            margin-top: 32px;
+
+            &:first-child {
+                margin-top: 0;
+            }
+        }
+    }
+}
+
+// Logged-out account page: login / register columns without WC floats.
+.woocommerce-account .u-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+
+    > .u-column1,
+    > .u-column2 {
+        flex: 1 1 320px;
+        float: none;
+        width: auto;
+        margin: 0;
+    }
+}
+
+.woocommerce-account form h2 {
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    font-size: 1.25rem;
+}
+
+// Address cards on the dashboard.
+.woocommerce-account .woocommerce-Addresses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+
+    .woocommerce-Address {
+        flex: 1 1 300px;
+        padding: 24px;
+        border: 1px solid $line;
+        border-radius: 20px;
+    }
+}
+
+.woocommerce-account mark {
+    padding: 2px 8px;
+    border-radius: $pill;
+    background: $chip;
+    color: $ink;
+}
+
+@media (width <= 768px) {
+    .woocommerce-account .woocommerce {
+        gap: 24px;
+
+        .woocommerce-MyAccount-navigation,
+        .woocommerce-MyAccount-content {
+            flex: 1 1 100%;
+        }
+
+        .woocommerce-MyAccount-navigation {
+            max-width: none;
+        }
+    }
+}

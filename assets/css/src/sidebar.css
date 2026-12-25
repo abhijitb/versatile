@@ -8,7 +8,7 @@
     margin-top: 10px;
 }
 
-@media (max-width: 1199px) {
+@media (width <= 1199px) {
     .sidebar {
         padding: 20px;
         margin-top: 20px;
@@ -127,7 +127,7 @@
 
 .widget_search .search-input-wrapper:focus-within {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    box-shadow: 0 0 0 3px rgb(15 118 110 / 10%);
 }
 
 .widget_search .search-field {
@@ -170,7 +170,7 @@
 }
 
 /* Mobile Responsive */
-@media (max-width: 991px) {
+@media (width <= 991px) {
     .sidebar {
         padding: 5px;
         margin-top: 40px;
@@ -196,7 +196,7 @@
     }
 }
 
-@media (max-width: 768px) {
+@media (width <= 768px) {
     .tagcloud {
         justify-content: center;
     }

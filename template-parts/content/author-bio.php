@@ -35,7 +35,7 @@ if ( ! $author_description ) {
 			<div class="author-links">
 				<a href="<?php echo esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ); ?>" class="author-posts-link">
 					<?php esc_html_e( 'View all posts by', 'versatile' ); ?> <?php echo esc_html( get_the_author() ); ?>
-					<i class="fas fa-arrow-right"></i>
+					<?php versatile_icon( 'arrow-right' ); ?>
 				</a>
 				
 				<?php
@@ -43,7 +43,7 @@ if ( ! $author_description ) {
 				if ( $author_website ) :
 					?>
 					<a href="<?php echo esc_url( $author_website ); ?>" class="author-website" target="_blank" rel="noopener noreferrer">
-						<i class="fas fa-external-link-alt"></i>
+						<?php versatile_icon( 'external-link-alt' ); ?>
 						<?php esc_html_e( 'Website', 'versatile' ); ?>
 					</a>
 				<?php endif; ?>

@@ -22,8 +22,8 @@ if ( $GLOBALS['wp_query']->max_num_pages < 2 ) {
 				paginate_links(
 					array(
 						'mid_size'           => 2,
-						'prev_text'          => '<i class="fas fa-chevron-left"></i> ' . esc_html__( 'Previous', 'versatile' ),
-						'next_text'          => esc_html__( 'Next', 'versatile' ) . ' <i class="fas fa-chevron-right"></i>',
+						'prev_text'          => versatile_get_icon_svg( 'chevron-left' ) . ' ' . esc_html__( 'Previous', 'versatile' ),
+						'next_text'          => esc_html__( 'Next', 'versatile' ) . ' ' . versatile_get_icon_svg( 'chevron-right' ),
 						'before_page_number' => '<span class="meta-nav screen-reader-text">' . esc_html__( 'Page', 'versatile' ) . ' </span>',
 						'type'               => 'list',
 					)

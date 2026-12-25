@@ -1,3 +1,10 @@
+import './archive-view-toggle';
+import './author-filter';
+import './single-post';
+import './cart-sync';
+import './comments';
+import './error-404';
+
 /**
  * Main JavaScript file for Versatile theme
  */
@@ -6,7 +13,38 @@
     'use strict';
 
     $(document).ready(function() {
-        
+
+        // Respect the OS-level reduced-motion preference for scripted scrolling.
+        function prefersReducedMotion() {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+
+        // Keep keyboard focus inside a modal overlay while it is open.
+        function initFocusTrap(overlay) {
+            const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+            overlay.on('keydown', function(e) {
+                if (e.key !== 'Tab') {
+                    return;
+                }
+                const focusable = overlay.find(focusableSelector).filter(':visible');
+                if (!focusable.length) {
+                    e.preventDefault();
+                    return;
+                }
+                const first = focusable.first();
+                const last = focusable.last();
+
+                if (e.shiftKey && document.activeElement === first[0]) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last[0]) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            });
+        }
+
         // Search Overlay Functions
         function initSearchOverlay() {
             const searchToggle = $('.search-toggle');
@@ -17,7 +55,8 @@
             // Open search overlay
             searchToggle.on('click', function(e) {
                 e.preventDefault();
-                searchOverlay.addClass('active');
+                searchOverlay.addClass('active').attr('aria-hidden', 'false');
+                searchToggle.attr('aria-expanded', 'true');
                 $('body').addClass('search-open');
                 
                 // Focus on search field after animation
@@ -45,9 +84,13 @@
                     closeSearchOverlay();
                 }
             });
-            
+
+            // Contain keyboard focus while the overlay is open.
+            initFocusTrap(searchOverlay);
+
             function closeSearchOverlay() {
-                searchOverlay.removeClass('active');
+                searchOverlay.removeClass('active').attr('aria-hidden', 'true');
+                searchToggle.attr('aria-expanded', 'false').focus();
                 $('body').removeClass('search-open');
                 searchField.val('');
             }
@@ -62,9 +105,14 @@
             // Open mobile menu
             menuToggle.on('click', function(e) {
                 e.preventDefault();
-                mobileOverlay.addClass('active');
+                mobileOverlay.addClass('active').attr('aria-hidden', 'false');
                 $('body').addClass('mobile-menu-open');
                 $(this).attr('aria-expanded', 'true');
+
+                // Move focus into the overlay after the slide-in animation.
+                setTimeout(function() {
+                    mobileClose.focus();
+                }, 300);
             });
             
             // Close mobile menu
@@ -86,36 +134,83 @@
                     closeMobileMenu();
                 }
             });
-            
+
+            // Contain keyboard focus while the overlay is open.
+            initFocusTrap(mobileOverlay);
+
+            // Close on desktop resize so no orphaned overlay state remains.
+            $(window).on('resize', function() {
+                if ($(window).width() > 991 && mobileOverlay.hasClass('active')) {
+                    closeMobileMenu();
+                }
+            });
+
             function closeMobileMenu() {
-                mobileOverlay.removeClass('active');
+                mobileOverlay.removeClass('active').attr('aria-hidden', 'true');
                 $('body').removeClass('mobile-menu-open');
-                menuToggle.attr('aria-expanded', 'false');
+                menuToggle.attr('aria-expanded', 'false').focus();
             }
         }
         
         // Mini Cart Functions (WooCommerce)
+        // Events are delegated from .header-cart: WooCommerce cart fragments
+        // replace a.cart-contents and the mini-cart content on every update,
+        // which would drop handlers bound to those elements directly.
         function initMiniCart() {
-            const cartContents = $('.cart-contents');
-            const miniCartWrapper = $('.mini-cart-wrapper');
-            
-            if (cartContents.length && miniCartWrapper.length) {
-                cartContents.on('mouseenter', function() {
-                    miniCartWrapper.addClass('visible');
-                });
-                
-                $('.header-cart').on('mouseleave', function() {
-                    miniCartWrapper.removeClass('visible');
-                });
-                
-                // Mobile cart toggle
-                cartContents.on('click', function(e) {
+            const headerCart = $('.header-cart');
+            if (!headerCart.length) {
+                return;
+            }
+
+            let closeTimer = null;
+            const wrapper = function() {
+                return headerCart.find('.mini-cart-wrapper');
+            };
+            const open = function() {
+                window.clearTimeout(closeTimer);
+                wrapper().addClass('visible');
+            };
+            const close = function(delay) {
+                window.clearTimeout(closeTimer);
+                closeTimer = window.setTimeout(function() {
+                    wrapper().removeClass('visible');
+                }, delay || 0);
+            };
+
+            headerCart
+                .on('mouseenter', '.cart-contents', function() {
+                    if ($(window).width() > 768) {
+                        open();
+                    }
+                })
+                .on('mouseenter', '.mini-cart-wrapper', open)
+                .on('mouseleave', function() {
+                    if ($(window).width() > 768) {
+                        close(150);
+                    }
+                })
+                // Keyboard: open while focus is inside, close when it leaves.
+                .on('focusin', open)
+                .on('focusout', function() {
+                    window.setTimeout(function() {
+                        if (!headerCart[0].contains(document.activeElement)) {
+                            close();
+                        }
+                    }, 0);
+                })
+                // Mobile: tap the cart pill to toggle.
+                .on('click', '.cart-contents', function(e) {
                     if ($(window).width() <= 768) {
                         e.preventDefault();
-                        miniCartWrapper.toggleClass('visible');
+                        wrapper().toggleClass('visible');
                     }
                 });
-            }
+
+            $(document).on('keyup', function(e) {
+                if (e.key === 'Escape') {
+                    close();
+                }
+            });
         }
         
         // Back to Top Button
@@ -133,9 +228,13 @@
                 
                 backToTop.on('click', function(e) {
                     e.preventDefault();
-                    $('html, body').animate({
-                        scrollTop: 0
-                    }, 600);
+                    if (prefersReducedMotion()) {
+                        window.scrollTo(0, 0);
+                    } else {
+                        $('html, body').animate({
+                            scrollTop: 0
+                        }, 600);
+                    }
                 });
             }
         }
@@ -168,13 +267,40 @@
         
         // Smooth Scrolling for Anchor Links
         function initSmoothScrolling() {
-            $('a[href*="#"]:not([href="#"])').on('click', function(e) {
-                const target = $(this.hash);
-                if (target.length) {
+            // Skip UI controls that use #hash links for their own behaviour
+            // (WooCommerce product tabs, review link, comment reply, etc.).
+            const skip = [
+                '.wc-tabs a',
+                '.woocommerce-tabs a',
+                '[role="tab"]',
+                '[data-toggle]',
+                '.woocommerce-review-link',
+                '.comment-reply-link',
+                '#cancel-comment-reply-link',
+                '.skip-link',
+                '.screen-reader-text'
+            ].join(',');
+
+            $('a[href*="#"]:not([href="#"])').not(skip).on('click', function(e) {
+                // Only same-page anchors.
+                if (this.pathname !== window.location.pathname || this.host !== window.location.host) {
+                    return;
+                }
+                let target;
+                try {
+                    target = $(this.hash);
+                } catch (err) {
+                    return; // Hash is not a valid selector (e.g. "#/route").
+                }
+                if (target.length && target.is(':visible')) {
                     e.preventDefault();
-                    $('html, body').animate({
-                        scrollTop: target.offset().top - 80
-                    }, 600);
+                    if (prefersReducedMotion()) {
+                        window.scrollTo(0, target.offset().top - 80);
+                    } else {
+                        $('html, body').animate({
+                            scrollTop: target.offset().top - 80
+                        }, 600);
+                    }
                 }
             });
         }
@@ -184,7 +310,7 @@
             const images = $('img[data-src]');
             
             if ('IntersectionObserver' in window) {
-                const imageObserver = new IntersectionObserver(function(entries, observer) {
+                const imageObserver = new IntersectionObserver(function(entries) {
                     entries.forEach(function(entry) {
                         if (entry.isIntersecting) {
                             const img = entry.target;
@@ -206,106 +332,6 @@
             }
         }
         
-        // Form Enhancements
-        function initFormEnhancements() {
-            // Add loading state to forms
-            $('form').on('submit', function() {
-                const submitBtn = $(this).find('button[type="submit"], input[type="submit"]');
-                const originalText = submitBtn.text();
-                
-                submitBtn.prop('disabled', true);
-                if (submitBtn.is('button')) {
-                    submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Processing...');
-                } else {
-                    submitBtn.val('Processing...');
-                }
-                
-                // Re-enable after 3 seconds (fallback)
-                setTimeout(function() {
-                    submitBtn.prop('disabled', false);
-                    if (submitBtn.is('button')) {
-                        submitBtn.text(originalText);
-                    } else {
-                        submitBtn.val(originalText);
-                    }
-                }, 3000);
-            });
-            
-            // Floating labels for forms
-            $('.form-control').on('focus blur', function(e) {
-                const $this = $(this);
-                const label = $this.prev('label');
-                
-                if (e.type === 'focus' || this.value.length > 0) {
-                    label.addClass('floating');
-                } else {
-                    label.removeClass('floating');
-                }
-            }).trigger('blur');
-        }
-        
-        // Notification System
-        window.showNotification = function(message, type = 'info', duration = 5000) {
-            const container = $('#notifications');
-            if (!container.length) return;
-            
-            const notification = $(`
-                <div class="notification notification-${type}">
-                    <div class="notification-content">
-                        <span class="notification-message">${message}</span>
-                        <button class="notification-close">&times;</button>
-                    </div>
-                </div>
-            `);
-            
-            container.append(notification);
-            
-            // Show notification
-            setTimeout(() => notification.addClass('show'), 100);
-            
-            // Auto-hide notification
-            setTimeout(() => {
-                notification.removeClass('show');
-                setTimeout(() => notification.remove(), 300);
-            }, duration);
-            
-            // Manual close
-            notification.find('.notification-close').on('click', function() {
-                notification.removeClass('show');
-                setTimeout(() => notification.remove(), 300);
-            });
-        };
-        
-        // AJAX Comment Loading
-        function initAjaxComments() {
-            $(document).on('submit', '#commentform', function(e) {
-                e.preventDefault();
-                
-                const form = $(this);
-                const submitBtn = form.find('#submit');
-                const originalText = submitBtn.val();
-                
-                submitBtn.val('Posting...').prop('disabled', true);
-                
-                $.ajax({
-                    url: form.attr('action'),
-                    type: 'POST',
-                    data: form.serialize(),
-                    success: function(response) {
-                        // Handle successful comment submission
-                        showNotification('Comment posted successfully!', 'success');
-                        form[0].reset();
-                    },
-                    error: function() {
-                        showNotification('Error posting comment. Please try again.', 'error');
-                    },
-                    complete: function() {
-                        submitBtn.val(originalText).prop('disabled', false);
-                    }
-                });
-            });
-        }
-        
         // Initialize all functions
         initSearchOverlay();
         initMobileMenu();
@@ -314,35 +340,7 @@
         initStickyHeader();
         initSmoothScrolling();
         initLazyLoading();
-        initFormEnhancements();
-        initAjaxComments();
-        
-        // Initialize header nav mobile toggle
-        function initHeaderNavToggle() {
-            const $toggle = $('.menu-toggle');
-            const $menu = $('#site-navigation .nav-menu');
-            if (!$toggle.length || !$menu.length) return;
 
-            $toggle.on('click', function(e) {
-                e.preventDefault();
-                const isOpen = $menu.hasClass('is-open');
-                $menu.toggleClass('is-open', !isOpen);
-                $(this).attr('aria-expanded', String(!isOpen));
-            });
-        }
-
-        // Call initializers
-        initHeaderNavToggle();
-        
-        // Window resize handler
-        $(window).on('resize', function() {
-            // Close mobile menu on resize
-            if ($(window).width() > 991) {
-                $('.mobile-menu-overlay').removeClass('active');
-                $('body').removeClass('mobile-menu-open');
-                $('.menu-toggle').attr('aria-expanded', 'false');
-            }
-        });
         
         // Accessibility enhancements
         $(document).on('keydown', function(e) {

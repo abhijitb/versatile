@@ -94,7 +94,7 @@ if ( ! function_exists( 'versatile_entry_footer' ) ) :
 		edit_post_link(
 			sprintf(
 				wp_kses(
-					/* translators: %s: Name of current post. Only visible to screen readers */
+					/* translators: %s: Name of current post. Only visible to screen readers. */
 					__( 'Edit <span class="screen-reader-text">%s</span>', 'versatile' ),
 					array(
 						'span' => array(
@@ -159,5 +159,185 @@ if ( ! function_exists( 'wp_body_open' ) ) :
 	 */
 	function wp_body_open() {
 		do_action( 'wp_body_open' );
+	}
+endif;
+if ( ! function_exists( 'versatile_reading_time' ) ) :
+	/**
+	 * Estimated reading time for a post, e.g. "4 min read".
+	 *
+	 * @param int|null $post_id Post ID. Defaults to the current post.
+	 * @return string
+	 */
+	function versatile_reading_time( $post_id = null ) {
+		$words   = str_word_count( wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
+		$minutes = max( 1, (int) ceil( $words / 225 ) );
+
+		/* translators: %d: minutes. */
+		return sprintf( _n( '%d min read', '%d min read', $minutes, 'versatile' ), $minutes );
+	}
+endif;
+
+if ( ! function_exists( 'versatile_primary_category' ) ) :
+	/**
+	 * Prints the first category of a post as a link.
+	 *
+	 * @param string   $class   CSS class for the link.
+	 * @param int|null $post_id Post ID. Defaults to the current post.
+	 */
+	function versatile_primary_category( $class = 'post-category', $post_id = null ) {
+		$categories = get_the_category( $post_id );
+		if ( empty( $categories ) ) {
+			return;
+		}
+		printf(
+			'<a class="%1$s" href="%2$s">%3$s</a>',
+			esc_attr( $class ),
+			esc_url( get_category_link( $categories[0]->term_id ) ),
+			esc_html( $categories[0]->name )
+		);
+	}
+endif;
+
+if ( ! function_exists( 'versatile_category_pills' ) ) :
+	/**
+	 * Prints a row of category filter pills linking to category archives.
+	 *
+	 * @param int $limit Max categories to show.
+	 */
+	function versatile_category_pills( $limit = 6 ) {
+		$categories = get_categories(
+			array(
+				'orderby'    => 'count',
+				'order'      => 'DESC',
+				'number'     => $limit,
+				'hide_empty' => true,
+			)
+		);
+		if ( count( $categories ) < 2 ) {
+			return;
+		}
+
+		$posts_page = get_option( 'page_for_posts' );
+		$all_url    = $posts_page ? get_permalink( $posts_page ) : home_url( '/' );
+		$current    = is_category() ? get_queried_object_id() : 0;
+
+		echo '<nav class="category-pills" aria-label="' . esc_attr__( 'Browse by category', 'versatile' ) . '">';
+		printf(
+			'<a class="category-pill%1$s" href="%2$s"%3$s>%4$s</a>',
+			$current ? '' : ' is-active',
+			esc_url( $all_url ),
+			$current ? '' : ' aria-current="page"',
+			esc_html__( 'All', 'versatile' )
+		);
+		foreach ( $categories as $category ) {
+			$active = ( $current === $category->term_id );
+			printf(
+				'<a class="category-pill%1$s" href="%2$s"%3$s>%4$s</a>',
+				$active ? ' is-active' : '',
+				esc_url( get_category_link( $category->term_id ) ),
+				$active ? ' aria-current="page"' : '',
+				esc_html( $category->name )
+			);
+		}
+		echo '</nav>';
+	}
+endif;
+
+if ( ! function_exists( 'versatile_search_excerpt' ) ) :
+	/**
+	 * Returns an escaped excerpt for the current search result with each
+	 * search term wrapped in <mark>.
+	 *
+	 * @param int $words Excerpt length in words.
+	 * @return string Safe HTML.
+	 */
+	function versatile_search_excerpt( $words = 32 ) {
+		$source  = has_excerpt() ? get_the_excerpt() : strip_shortcodes( get_the_content() );
+		$excerpt = esc_html( wp_trim_words( wp_strip_all_tags( $source ), $words, '…' ) );
+
+		$terms = array_filter( preg_split( '/\s+/', trim( get_search_query( false ) ) ) );
+		$terms = array_filter(
+			$terms,
+			function ( $term ) {
+				return mb_strlen( $term ) > 1;
+			}
+		);
+		if ( empty( $terms ) ) {
+			return $excerpt;
+		}
+
+		$pattern = implode( '|', array_map( 'preg_quote', array_map( 'esc_html', $terms ), array_fill( 0, count( $terms ), '/' ) ) );
+
+		// Skip HTML entities so a term like "amp" never splits "&amp;".
+		return preg_replace_callback(
+			'/(&#?\w+;)|(' . $pattern . ')/iu',
+			function ( $m ) {
+				return '' !== $m[1] ? $m[1] : '<mark>' . $m[2] . '</mark>';
+			},
+			$excerpt
+		);
+	}
+endif;
+
+if ( ! function_exists( 'versatile_search_type_pills' ) ) :
+	/**
+	 * Prints filter pills (All / Posts / Pages / Products) for search results.
+	 */
+	function versatile_search_type_pills() {
+		$types = array(
+			''     => __( 'All', 'versatile' ),
+			'post' => __( 'Posts', 'versatile' ),
+			'page' => __( 'Pages', 'versatile' ),
+		);
+		if ( post_type_exists( 'product' ) ) {
+			$types['product'] = __( 'Products', 'versatile' );
+		}
+
+		$current = get_query_var( 'post_type' );
+		$current = is_array( $current ) ? '' : (string) $current;
+		$query   = get_search_query( false );
+
+		echo '<nav class="category-pills search-type-pills" aria-label="' . esc_attr__( 'Filter results by type', 'versatile' ) . '">';
+		foreach ( $types as $type => $label ) {
+			$args = array( 's' => $query );
+			if ( $type ) {
+				$args['post_type'] = $type;
+			}
+			$active = ( $current === $type );
+			printf(
+				'<a class="category-pill%1$s" href="%2$s"%3$s>%4$s</a>',
+				$active ? ' is-active' : '',
+				esc_url( add_query_arg( array_map( 'rawurlencode', $args ), home_url( '/' ) ) ),
+				$active ? ' aria-current="page"' : '',
+				esc_html( $label )
+			);
+		}
+		echo '</nav>';
+	}
+endif;
+
+if ( ! function_exists( 'versatile_is_commerce_flow_page' ) ) :
+	/**
+	 * Whether the current page is part of the purchase flow (cart,
+	 * checkout incl. order received, My Account). These pages render
+	 * without a sidebar so nothing distracts from placing the order.
+	 *
+	 * @return bool
+	 */
+	function versatile_is_commerce_flow_page() {
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			return false;
+		}
+
+		$flow = ( function_exists( 'is_cart' ) && is_cart() )
+			|| ( function_exists( 'is_checkout' ) && is_checkout() )
+			|| ( function_exists( 'is_account_page' ) && is_account_page() );
+
+		/**
+		 * Filters whether the current page is treated as a purchase-flow page.
+		 *
+		 * @param bool $flow Whether the page is cart/checkout/account.
+		 */
+		return (bool) apply_filters( 'versatile_is_commerce_flow_page', $flow );
 	}
 endif;

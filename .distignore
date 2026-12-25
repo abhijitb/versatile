@@ -1,0 +1,27 @@
+# Files and folders left out of the production ZIP (npm run zip).
+/.git
+/.github
+/.distignore
+/.editorconfig
+/eslint.config.js
+/.gitignore
+/.stylelintrc.json
+/build
+/node_modules
+/release
+/vendor
+/composer.json
+/composer.lock
+/package.json
+/package-lock.json
+/phpcs.xml
+/phpcs-report.xml
+/phpunit.xml.dist
+/tests
+/.qoder
+/.phpunit.result.cache
+/README.md
+/docs
+*.map
+*.log
+.DS_Store

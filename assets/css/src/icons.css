@@ -1,0 +1,29 @@
+/*
+ * Inline SVG icons (see inc/icons.php).
+ *
+ * Icons size to the surrounding text (1em) and inherit its color. Oversized
+ * icons use the icon--Nx modifier classes.
+ */
+
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    overflow: visible;
+}
+
+.icon--2x {
+    width: 2em;
+    height: 2em;
+}
+
+.icon--3x {
+    width: 3em;
+    height: 3em;
+}
+
+.icon--5x {
+    width: 5em;
+    height: 5em;
+}
