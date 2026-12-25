@@ -276,6 +276,37 @@ function versatile_customize_register( $wp_customize ) {
 		)
 	);
 
+	// Typography Section.
+	$wp_customize->add_section(
+		'versatile_typography',
+		array(
+			'title'    => esc_html__( 'Typography', 'versatile' ),
+			'priority' => 36,
+		)
+	);
+
+	// Font Source.
+	$wp_customize->add_setting(
+		'versatile_fonts_source',
+		array(
+			'default'           => 'google',
+			'sanitize_callback' => 'versatile_sanitize_fonts_source',
+		)
+	);
+	$wp_customize->add_control(
+		'versatile_fonts_source',
+		array(
+			'label'       => esc_html__( 'Font Source', 'versatile' ),
+			'description' => esc_html__( 'Google Fonts loads Inter and Manrope from the CDN. System fonts avoid the external request and use the device font stack.', 'versatile' ),
+			'section'     => 'versatile_typography',
+			'type'        => 'radio',
+			'choices'     => array(
+				'google' => esc_html__( 'Google Fonts (CDN)', 'versatile' ),
+				'system' => esc_html__( 'System Fonts', 'versatile' ),
+			),
+		)
+	);
+
 	// Header Options Section.
 	$wp_customize->add_section(
 		'versatile_header_options',
@@ -448,6 +479,19 @@ function versatile_sanitize_checkbox( $checked ) {
 }
 
 /**
+ * Sanitize the font source choice.
+ *
+ * @param string $source The selected font source.
+ * @return string 'google' or 'system'.
+ */
+function versatile_sanitize_fonts_source( $source ) {
+	if ( 'system' === $source ) {
+		return 'system';
+	}
+	return 'google';
+}
+
+/**
  * Get available color schemes.
  *
  * @return array The available color schemes.
@@ -460,25 +504,25 @@ function versatile_get_color_schemes() {
 				'primary'       => '#2563eb',
 				'primary_hover' => '#1d4ed8',
 				'secondary'     => '#f8f9fa',
-				'accent'        => '#3b82f6',
+				'accent'        => '#2563eb',
 			),
 		),
 		'emerald'        => array(
 			'label'  => esc_html__( 'Emerald Green', 'versatile' ),
 			'colors' => array(
-				'primary'       => '#059669',
-				'primary_hover' => '#047857',
+				'primary'       => '#047857',
+				'primary_hover' => '#065f46',
 				'secondary'     => '#f0fdf4',
-				'accent'        => '#10b981',
+				'accent'        => '#047857',
 			),
 		),
 		'sunset'         => array(
 			'label'  => esc_html__( 'Sunset Orange', 'versatile' ),
 			'colors' => array(
-				'primary'       => '#ea580c',
-				'primary_hover' => '#c2410c',
+				'primary'       => '#c2410c',
+				'primary_hover' => '#9a3412',
 				'secondary'     => '#fff7ed',
-				'accent'        => '#fb923c',
+				'accent'        => '#c2410c',
 			),
 		),
 		'royal'          => array(
@@ -487,7 +531,7 @@ function versatile_get_color_schemes() {
 				'primary'       => '#7c3aed',
 				'primary_hover' => '#5b21b6',
 				'secondary'     => '#faf5ff',
-				'accent'        => '#8b5cf6',
+				'accent'        => '#7c3aed',
 			),
 		),
 		'crimson'        => array(
@@ -496,7 +540,7 @@ function versatile_get_color_schemes() {
 				'primary'       => '#dc2626',
 				'primary_hover' => '#b91c1c',
 				'secondary'     => '#fef2f2',
-				'accent'        => '#ef4444',
+				'accent'        => '#dc2626',
 			),
 		),
 		'slate'          => array(
@@ -511,10 +555,10 @@ function versatile_get_color_schemes() {
 		'teal'           => array(
 			'label'  => esc_html__( 'Modern Teal', 'versatile' ),
 			'colors' => array(
-				'primary'       => '#0d9488',
-				'primary_hover' => '#0f766e',
+				'primary'       => '#0f766e',
+				'primary_hover' => '#115e59',
 				'secondary'     => '#f0fdfa',
-				'accent'        => '#14b8a6',
+				'accent'        => '#0f766e',
 			),
 		),
 		'versatile_ink'  => array(
@@ -532,7 +576,7 @@ function versatile_get_color_schemes() {
 				'primary'       => '#0f766e',
 				'primary_hover' => '#115e59',
 				'secondary'     => '#f2f7f6',
-				'accent'        => '#2dd4bf',
+				'accent'        => '#0f766e',
 			),
 		),
 		'rose'           => array(
@@ -541,7 +585,7 @@ function versatile_get_color_schemes() {
 				'primary'       => '#e11d48',
 				'primary_hover' => '#be185d',
 				'secondary'     => '#fff1f2',
-				'accent'        => '#f43f5e',
+				'accent'        => '#e11d48',
 			),
 		),
 		'custom'         => array(
@@ -550,7 +594,7 @@ function versatile_get_color_schemes() {
 				'primary'       => '#2563eb',
 				'primary_hover' => '#1d4ed8',
 				'secondary'     => '#f8f9fa',
-				'accent'        => '#3b82f6',
+				'accent'        => '#2563eb',
 			),
 		),
 	);

@@ -33,7 +33,7 @@
 
 					<div class="header-actions">
 						<button type="button" class="search-toggle" aria-controls="site-search-overlay" aria-expanded="false">
-							<i class="fas fa-search" aria-hidden="true"></i>
+							<?php versatile_icon( 'search' ); ?>
 							<span class="screen-reader-text"><?php esc_html_e( 'Search', 'versatile' ); ?></span>
 						</button>
 
@@ -75,7 +75,7 @@
 		<div id="site-search-overlay" class="search-overlay" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Site search', 'versatile' ); ?>" aria-hidden="true">
 			<div class="search-overlay-content">
 				<button type="button" class="search-close">
-					<i class="fas fa-times" aria-hidden="true"></i>
+					<?php versatile_icon( 'times' ); ?>
 					<span class="screen-reader-text"><?php esc_html_e( 'Close search', 'versatile' ); ?></span>
 				</button>
 				<div class="search-form-wrapper">
@@ -92,7 +92,7 @@
 						<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>
 					</div>
 					<button type="button" class="mobile-menu-close">
-						<i class="fas fa-times" aria-hidden="true"></i>
+						<?php versatile_icon( 'times' ); ?>
 						<span class="screen-reader-text"><?php esc_html_e( 'Close menu', 'versatile' ); ?></span>
 					</button>
 				</div>

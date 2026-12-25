@@ -24,8 +24,8 @@ function versatile_woocommerce_setup() {
 	add_theme_support(
 		'woocommerce',
 		array(
-			'thumbnail_image_width' => 150,
-			'single_image_width'    => 300,
+			'thumbnail_image_width' => 600,
+			'single_image_width'    => 1000,
 			'product_grid'          => array(
 				'default_rows'    => 3,
 				'min_rows'        => 1,
@@ -62,20 +62,6 @@ function versatile_woocommerce_scripts() {
 		array( 'versatile-main' ),
 		VERSATILE_VERSION
 	);
-
-	$font_path   = WC()->plugin_url() . '/assets/fonts/';
-	$inline_font = '@font-face {
-			font-family: "star";
-			src: url("' . $font_path . 'star.eot");
-			src: url("' . $font_path . 'star.eot?#iefix") format("embedded-opentype"),
-				url("' . $font_path . 'star.woff") format("woff"),
-				url("' . $font_path . 'star.ttf") format("truetype"),
-				url("' . $font_path . 'star.svg#star") format("svg");
-			font-weight: normal;
-			font-style: normal;
-		}';
-
-	wp_add_inline_style( 'versatile-woocommerce-style', $inline_font );
 }
 add_action( 'wp_enqueue_scripts', 'versatile_woocommerce_scripts' );
 

@@ -50,3 +50,8 @@ node_modules
 vendor/
 composer.lock
 phpcs-report.xml
+release/
+
+# Local tooling and test artifacts
+.qoder/
+.phpunit.result.cache

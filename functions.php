@@ -32,6 +32,8 @@ if ( ! defined( 'VERSATILE_THEME_URI' ) ) {
  */
 require_once VERSATILE_THEME_DIR . '/inc/theme-support.php';
 require_once VERSATILE_THEME_DIR . '/inc/enqueue-scripts.php';
+require_once VERSATILE_THEME_DIR . '/inc/icons.php';
+require_once VERSATILE_THEME_DIR . '/inc/patterns.php';
 require_once VERSATILE_THEME_DIR . '/inc/template-functions.php';
 require_once VERSATILE_THEME_DIR . '/inc/template-tags.php';
 require_once VERSATILE_THEME_DIR . '/inc/customizer/customizer-setup.php';
@@ -90,17 +92,17 @@ if ( ! function_exists( 'versatile_social_links' ) ) {
 		);
 
 		$social_icons = array(
-			'facebook'  => 'fab fa-facebook-f',
-			'twitter'   => 'fab fa-twitter',
-			'instagram' => 'fab fa-instagram',
-			'linkedin'  => 'fab fa-linkedin-in',
-			'youtube'   => 'fab fa-youtube',
+			'facebook'  => 'facebook-f',
+			'twitter'   => 'twitter',
+			'instagram' => 'instagram',
+			'linkedin'  => 'linkedin-in',
+			'youtube'   => 'youtube',
 		);
 
 		foreach ( $social_links as $platform => $url ) {
 			if ( $url ) {
 				echo '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener" class="social-link social-' . esc_attr( $platform ) . '">';
-				echo '<i class="' . esc_attr( $social_icons[ $platform ] ) . '"></i>';
+				versatile_icon( $social_icons[ $platform ] );
 				echo '<span class="screen-reader-text">' . esc_html( ucfirst( $platform ) ) . '</span>';
 				echo '</a>';
 			}
@@ -255,11 +257,11 @@ if ( ! function_exists( 'versatile_has_valid_featured_image' ) ) {
 		}
 
 		// Check if the URL points to a post on the same site (common issue).
-		$site_url = get_site_url();
-		if ( strpos( $image_url, $site_url ) !== false ) {
+		$home_url = home_url();
+		if ( strpos( $image_url, $home_url ) !== false ) {
 			// Check if it's pointing to a post URL pattern.
-			if ( preg_match( '#' . preg_quote( $site_url, '#' ) . '/[^/]+/?$#', $image_url ) ||
-				preg_match( '#' . preg_quote( $site_url, '#' ) . '/\d{4}/\d{2}/\d{2}/[^/]+/?$#', $image_url ) ||
+			if ( preg_match( '#' . preg_quote( $home_url, '#' ) . '/[^/]+/?$#', $image_url ) ||
+				preg_match( '#' . preg_quote( $home_url, '#' ) . '/\d{4}/\d{2}/\d{2}/[^/]+/?$#', $image_url ) ||
 				strpos( $image_url, '/?p=' ) !== false ||
 				strpos( $image_url, '/post/' ) !== false ) {
 				return false;
@@ -296,291 +298,6 @@ if ( ! function_exists( 'versatile_has_valid_featured_image' ) ) {
 
 		return true;
 	}
-}
-
-if ( ! function_exists( 'versatile_cleanup_invalid_featured_images' ) ) {
-	/**
-	 * Admin utility function to clean up invalid featured images.
-	 * This function can be called from admin area to clean up bad data.
-	 *
-	 * @return array
-	 */
-	function versatile_cleanup_invalid_featured_images() {
-		// Only allow this for admin users.
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return false;
-		}
-
-		$posts = get_posts(
-			array(
-				'numberposts' => -1,
-				'post_type'   => 'post',
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-				'meta_query'  => array(
-					array(
-						'key'     => '_thumbnail_id',
-						'compare' => 'EXISTS',
-					),
-				),
-				'post_status' => 'any',
-			)
-		);
-
-		$cleaned_count = 0;
-		$invalid_types = array(
-			'url_points_to_post' => 0,
-			'missing_metadata'   => 0,
-			'invalid_mime_type'  => 0,
-			'invalid_extension'  => 0,
-		);
-
-		foreach ( $posts as $post ) {
-			if ( ! versatile_has_valid_featured_image( $post->ID ) ) {
-				// Get more details about why it's invalid for logging.
-				$attachment_id = get_post_thumbnail_id( $post->ID );
-				if ( $attachment_id ) {
-					$image_url = wp_get_attachment_image_url( $attachment_id, 'full' );
-					$site_url  = get_site_url();
-
-					if ( $image_url && strpos( $image_url, $site_url ) !== false ) {
-						if ( preg_match( '#' . preg_quote( $site_url, '#' ) . '/[^/]+/?$#', $image_url ) ||
-							preg_match( '#' . preg_quote( $site_url, '#' ) . '/\d{4}/\d{2}/\d{2}/[^/]+/?$#', $image_url ) ||
-							strpos( $image_url, '/?p=' ) !== false ) {
-							++$invalid_types['url_points_to_post'];
-						}
-					}
-
-					$attachment_meta = wp_get_attachment_metadata( $attachment_id );
-					if ( empty( $attachment_meta ) || ! isset( $attachment_meta['width'] ) ) {
-						++$invalid_types['missing_metadata'];
-					}
-
-					$mime_type = get_post_mime_type( $attachment_id );
-					if ( ! $mime_type || strpos( $mime_type, 'image/' ) !== 0 ) {
-						++$invalid_types['invalid_mime_type'];
-					}
-				}
-
-				// Remove invalid featured image.
-				delete_post_meta( $post->ID, '_thumbnail_id' );
-				++$cleaned_count;
-			}
-		}
-
-		return array(
-			'cleaned_count' => $cleaned_count,
-			'invalid_types' => $invalid_types,
-		);
-	}
-}
-
-/**
- * Add admin notice if there are posts with invalid featured images.
- *
- * @return void
- */
-function versatile_check_invalid_featured_images() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-
-	// Only check on admin dashboard.
-	$screen = get_current_screen();
-	if ( ! $screen || 'dashboard' !== $screen->id ) {
-		return;
-	}
-
-	$posts_with_invalid_images = get_posts(
-		array(
-			'numberposts' => 5, // Check only first 5 to avoid performance issues.
-			'post_type'   => 'post',
-			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-			'meta_query'  => array(
-				array(
-					'key'     => '_thumbnail_id',
-					'compare' => 'EXISTS',
-				),
-			),
-			'post_status' => 'publish',
-		)
-	);
-
-	$invalid_count = 0;
-	$url_issues    = 0;
-
-	foreach ( $posts_with_invalid_images as $post ) {
-		if ( ! versatile_has_valid_featured_image( $post->ID ) ) {
-			++$invalid_count;
-
-			// Check if it's a URL pointing to a post issue.
-			$attachment_id = get_post_thumbnail_id( $post->ID );
-			if ( $attachment_id ) {
-				$image_url = wp_get_attachment_image_url( $attachment_id, 'full' );
-				$site_url  = get_site_url();
-
-				if ( $image_url && strpos( $image_url, $site_url ) !== false ) {
-					if ( preg_match( '#' . preg_quote( $site_url, '#' ) . '/[^/]+/?$#', $image_url ) ||
-						strpos( $image_url, '/?p=' ) !== false ) {
-						++$url_issues;
-					}
-				}
-			}
-		}
-	}
-
-	if ( $invalid_count > 0 ) {
-		$message = '<strong>Versatile Theme:</strong> Found ' . $invalid_count . ' posts with invalid featured images. ';
-		if ( $url_issues > 0 ) {
-			$message .= $url_issues . ' of these appear to be post URLs set as featured images. ';
-		}
-		$message .= 'The theme will automatically show placeholders for these posts. ';
-		$message .= '<a href="' . admin_url( 'tools.php?page=versatile-cleanup' ) . '">Click here to clean them up</a>.';
-
-		echo '<div class="notice notice-warning is-dismissible">';
-		echo '<p>' . esc_html( $message ) . '</p>';
-		echo '</div>';
-	}
-}
-add_action( 'admin_notices', 'versatile_check_invalid_featured_images' );
-
-/**
- * Add admin menu for cleanup tools.
- *
- * @return void
- */
-function versatile_add_admin_menu() {
-	add_management_page(
-		'Versatile Theme Tools',
-		'Versatile Tools',
-		'manage_options',
-		'versatile-cleanup',
-		'versatile_admin_cleanup_page'
-	);
-}
-add_action( 'admin_menu', 'versatile_add_admin_menu' );
-
-/**
- * Admin cleanup page.
- *
- * @return void
- */
-function versatile_admin_cleanup_page() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'You do not have sufficient permissions to access this page.' ) );
-	}
-
-	$message      = '';
-	$message_type = '';
-
-	// Handle cleanup action.
-	if ( isset( $_POST['cleanup_images'] ) && check_admin_referer( 'versatile_cleanup_nonce' ) ) {
-		$result = versatile_cleanup_invalid_featured_images();
-		if ( $result ) {
-			$message = 'Successfully cleaned up ' . $result['cleaned_count'] . ' invalid featured images.';
-			if ( ! empty( $result['invalid_types']['url_points_to_post'] ) ) {
-				$message .= ' Found ' . $result['invalid_types']['url_points_to_post'] . ' images that were pointing to post URLs.';
-			}
-			$message_type = 'success';
-		} else {
-			$message      = 'No invalid featured images found to clean up.';
-			$message_type = 'info';
-		}
-	}
-
-	// Count current invalid images.
-	$posts_with_thumbnails = get_posts(
-		array(
-			'numberposts' => 50,
-			'post_type'   => 'post',
-			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-			'meta_query'  => array(
-				array(
-					'key'     => '_thumbnail_id',
-					'compare' => 'EXISTS',
-				),
-			),
-			'post_status' => 'publish',
-		)
-	);
-
-	$invalid_count = 0;
-	$url_issues    = 0;
-
-	foreach ( $posts_with_thumbnails as $post ) {
-		if ( ! versatile_has_valid_featured_image( $post->ID ) ) {
-			++$invalid_count;
-
-			$attachment_id = get_post_thumbnail_id( $post->ID );
-			if ( $attachment_id ) {
-				$image_url = wp_get_attachment_image_url( $attachment_id, 'full' );
-				$site_url  = get_site_url();
-
-				if ( $image_url && strpos( $image_url, $site_url ) !== false ) {
-					if ( preg_match( '#' . preg_quote( $site_url, '#' ) . '/[^/]+/?$#', $image_url ) ||
-						strpos( $image_url, '/?p=' ) !== false ) {
-						++$url_issues;
-					}
-				}
-			}
-		}
-	}
-
-	?>
-	<div class="wrap">
-		<h1>Versatile Theme Tools</h1>
-		
-		<?php if ( $message ) : ?>
-			<div class="notice notice-<?php echo esc_attr( $message_type ); ?> is-dismissible">
-				<p><?php echo esc_html( $message ); ?></p>
-			</div>
-		<?php endif; ?>
-		
-		<div class="card">
-			<h2>Featured Image Cleanup</h2>
-			<p>This tool helps clean up posts that have invalid featured images, including cases where post URLs are set as featured images.</p>
-			
-			<table class="widefat">
-				<tr>
-					<td><strong>Posts checked:</strong></td>
-					<td><?php echo count( $posts_with_thumbnails ); ?> (showing first 50)</td>
-				</tr>
-				<tr>
-					<td><strong>Invalid featured images found:</strong></td>
-					<td><?php echo esc_html( $invalid_count ); ?></td>
-				</tr>
-				<tr>
-					<td><strong>Post URLs set as images:</strong></td>
-					<td><?php echo esc_html( $url_issues ); ?></td>
-				</tr>
-			</table>
-			
-			<?php if ( $invalid_count > 0 ) : ?>
-				<form method="post" action="">
-					<?php wp_nonce_field( 'versatile_cleanup_nonce' ); ?>
-					<p class="submit">
-						<input type="submit" name="cleanup_images" class="button-primary" 
-								value="Clean Up Invalid Featured Images" 
-								onclick="return confirm('This will remove invalid featured images from posts. The theme will show placeholders instead. Continue?');">
-					</p>
-				</form>
-			<?php else : ?>
-				<p><em>No invalid featured images found in the checked posts.</em></p>
-			<?php endif; ?>
-		</div>
-		
-		<div class="card">
-			<h2>How It Works</h2>
-			<p>The Versatile theme automatically detects and handles invalid featured images by:</p>
-			<ul>
-				<li>Checking if the featured image URL points to a post instead of an image file</li>
-				<li>Validating image metadata and MIME types</li>
-				<li>Ensuring proper file extensions</li>
-				<li>Automatically showing placeholders for invalid images</li>
-			</ul>
-			<p>When you run the cleanup tool, it will remove the invalid featured image references, allowing the theme to display consistent placeholder images instead.</p>
-		</div>
-	</div>
-	<?php
 }
 
 if ( ! function_exists( 'versatile_get_post_image' ) ) {
@@ -701,7 +418,9 @@ add_action( 'init', 'versatile_register_block_styles' );
  * @return array
  */
 function versatile_resource_hints( $urls, $relation_type ) {
-	if ( wp_style_is( 'google-fonts', 'queue' ) && 'preconnect' === $relation_type ) {
+	// Preconnect to the Google Fonts origin only while the CDN fonts are
+	// actually queued (handle 'versatile-fonts', not 'google-fonts').
+	if ( wp_style_is( 'versatile-fonts', 'queue' ) && 'preconnect' === $relation_type ) {
 		$urls[] = array(
 			'href' => 'https://fonts.gstatic.com',
 			'crossorigin',
@@ -710,43 +429,6 @@ function versatile_resource_hints( $urls, $relation_type ) {
 	return $urls;
 }
 add_filter( 'wp_resource_hints', 'versatile_resource_hints', 10, 2 );
-
-/**
- * Improve site performance.
- *
- * @return void
- */
-function versatile_performance_optimizations() {
-	// Remove unnecessary WordPress features.
-	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
-	remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
-	remove_action( 'wp_print_styles', 'print_emoji_styles' );
-	remove_action( 'admin_print_styles', 'print_emoji_styles' );
-
-	// Remove WordPress version from head.
-	remove_action( 'wp_head', 'wp_generator' );
-
-	// Remove RSD link.
-	remove_action( 'wp_head', 'rsd_link' );
-
-	// Remove wlwmanifest link.
-	remove_action( 'wp_head', 'wlwmanifest_link' );
-}
-add_action( 'init', 'versatile_performance_optimizations' );
-
-/**
- * Security enhancements.
- *
- * @return void
- */
-function versatile_security_headers() {
-	if ( ! is_admin() ) {
-		header( 'X-Frame-Options: SAMEORIGIN' );
-		header( 'X-Content-Type-Options: nosniff' );
-		header( 'X-XSS-Protection: 1; mode=block' );
-	}
-}
-add_action( 'send_headers', 'versatile_security_headers' );
 
 /**
  * Output custom CSS for color schemes.

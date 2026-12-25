@@ -1,5 +1,7 @@
 # Featured Image Validation Fix
 
+> **Superseded (2026-12-25):** the admin cleanup tools described below were removed from the theme for WordPress.org compliance. The front-end validation guard `versatile_has_valid_featured_image()` remains; orphaned data on the dev site was repaired directly via WP-CLI.
+
 ## Problem Solved
 Some posts had post URLs set as featured images, which wouldn't resolve as actual images, causing broken or missing images throughout the site.
 

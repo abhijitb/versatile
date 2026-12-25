@@ -2,10 +2,10 @@
 
 ## Requirements
 
-- WordPress 5.0 or higher
+- WordPress 6.6 or higher (theme.json v3)
 - PHP 7.4 or higher
-- Node.js 16+ (for development)
-- npm or yarn (for development)
+
+For development: Node.js (npm), Composer, and optionally WP-CLI (for `npm run pot`).
 
 ## Installation Methods
 
@@ -26,19 +26,15 @@
 
 ### Method 3: Development Setup
 
-For developers who want to modify the theme:
-
 ```bash
-# Clone or download the theme
-cd wp-content/themes/versatile
+# Inside wp-content/themes/versatile
+npm ci             # frontend tooling
+composer install   # PHPCS + PHPUnit
 
-# Install dependencies
-npm install
-
-# Build assets for production
+# Build production assets (also run by npm run zip)
 npm run build
 
-# Or watch for changes during development
+# Or watch while developing
 npm run watch
 ```
 
@@ -46,49 +42,69 @@ npm run watch
 
 ### 1. Configure Menus
 
-1. Go to **Appearance > Menus**
-2. Create menus for:
-   - Primary Navigation
-   - Footer Menu
-   - Social Links Menu
+Create menus under **Appearance > Menus** and assign them to the theme locations:
+
+- **Primary Menu** — main site navigation (mobile menu is generated from it)
+- **Footer Menu**
+- **Social Links Menu** — icons rendered as inline SVGs in the header and/or footer
 
 ### 2. Set Up Widgets
 
-1. Go to **Appearance > Widgets**
-2. Configure sidebar and footer widget areas
+Under **Appearance > Widgets**, the theme registers:
+
+- **Sidebar** — shown on posts, archives, and pages (not on cart, checkout, or My Account)
+- **Footer Column 1–4**
+- **Shop Sidebar** — only when WooCommerce is active and the sidebar mode is set to widgets (see below)
 
 ### 3. Customize Theme Settings
 
-1. Go to **Appearance > Customize**
-2. Configure:
-   - Site Identity (logo, colors)
-   - Header settings
-   - Footer settings
-   - Typography
-   - Layout options
+Go to **Appearance > Customize**:
 
-### 4. Import Demo Content (Optional)
+- **Social Media** — Facebook, Twitter, Instagram, LinkedIn, YouTube URLs
+- **Contact Info** — phone number, email address, physical address
+- **Color Schemes** — 11 predefined schemes plus a custom scheme with primary/secondary color overrides
+- **Typography** — Font Source: Google Fonts (Inter/Manrope) or system fonts
+- **Header Options** — CTA button text and URL, social links in the header and mobile menu
+- **Footer Options** — copyright text and theme credit
 
-If demo content is available, you can import it to see the theme in action with sample data.
+### 4. Build Your Homepage with Patterns
+
+Open any page in the block editor and use the **Versatile** and **Versatile Sections** pattern categories:
+
+- **Personal site** — insert the *Personal home* pattern, then add intro, work, contact, and blog sections
+- **Business site** — insert the *Business home* (or *Business landing*) pattern
+
+Patterns are starter layouts, not locked templates: every block remains editable. CTA buttons link to the page with the `contact` slug when one exists, otherwise to the home page.
+
+### 5. Forms and Newsletters
+
+The newsletter and contact patterns are plain layouts. Drop in a form block from your preferred plugin (e.g. Contact Form 7, WPForms, Gravity Forms) where the pattern's button sits.
+
+### 6. Optional WooCommerce Setup
+
+When WooCommerce is active, the theme automatically:
+
+- Enqueues `woocommerce.css` only on WooCommerce pages
+- Shows a shop sidebar on product listings and product pages — choose **WooCommerce > Product Catalog > Shop sidebar** in the Customizer: built-in product filters, Shop Sidebar widgets, or none (full width)
+- Removes the page sidebar on cart, checkout, and My Account pages
+- Replaces the sale flash with a "Sold out" badge and uses a "View product" button on out-of-stock products
 
 ## Troubleshooting
 
-### Common Issues
-
 **Theme doesn't activate:**
 - Check PHP version (7.4+ required)
+- Check WordPress version (6.6+ required)
 - Ensure all files were uploaded correctly
 
 **Styles not loading:**
 - Clear any caching plugins
-- Run `npm run build` if using development version
+- Run `npm run build` if using the development version (the `assets/css/dist/` files are compiled)
 
 **Menu not displaying:**
 - Create and assign menus in **Appearance > Menus**
-- Check if menu location is set correctly
+- Check that the menu location is set correctly
 
 ### Getting Help
 
 - Check the documentation in the `docs/` folder
 - Review the theme's GitHub issues
-- Contact support if you purchased the theme

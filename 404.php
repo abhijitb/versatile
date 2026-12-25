@@ -20,12 +20,12 @@ get_header(); ?>
 					<div class="error-number">
 						<span class="number-4">4</span>
 						<span class="number-0">
-							<i class="fas fa-search"></i>
+							<?php versatile_icon( 'search' ); ?>
 						</span>
 						<span class="number-4">4</span>
 					</div>
 					<div class="error-illustration">
-						<i class="fas fa-exclamation-triangle"></i>
+						<?php versatile_icon( 'exclamation-triangle' ); ?>
 					</div>
 				</div>
 				
@@ -38,29 +38,17 @@ get_header(); ?>
 					<!-- Search Form -->
 					<div class="error-search">
 						<h3><?php esc_html_e( 'Try searching for what you need:', 'versatile' ); ?></h3>
-						<form role="search" method="get" class="error-search-form" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-							<div class="search-input-group">
-								<input type="search" 
-										class="search-field" 
-										placeholder="<?php esc_attr_e( 'Search...', 'versatile' ); ?>" 
-										name="s" 
-										title="<?php esc_attr_e( 'Search for:', 'versatile' ); ?>"
-										autocomplete="off">
-								<button type="submit" class="search-submit">
-									<i class="fas fa-search"></i>
-								</button>
-							</div>
-						</form>
+						<?php get_search_form(); ?>
 					</div>
 					
 					<!-- Action Buttons -->
 					<div class="error-actions">
 						<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="btn btn-primary btn-lg">
-							<i class="fas fa-home"></i>
+							<?php versatile_icon( 'home' ); ?>
 							<?php esc_html_e( 'Go to Homepage', 'versatile' ); ?>
 						</a>
-						<button onclick="history.back()" class="btn btn-secondary btn-lg">
-							<i class="fas fa-arrow-left"></i>
+						<button type="button" class="btn btn-secondary btn-lg js-history-back">
+							<?php versatile_icon( 'arrow-left' ); ?>
 							<?php esc_html_e( 'Go Back', 'versatile' ); ?>
 						</button>
 					</div>
@@ -134,7 +122,7 @@ get_header(); ?>
 											<span class="category-name"><?php echo esc_html( $category_object->name ); ?></span>
 											<span class="category-count"><?php echo esc_html( $category_object->count ); ?> <?php echo esc_html( _n( 'post', 'posts', $category_object->count, 'versatile' ) ); ?></span>
 										</div>
-										<i class="fas fa-arrow-right"></i>
+										<?php versatile_icon( 'arrow-right' ); ?>
 									</a>
 								<?php endforeach; ?>
 							</div>
@@ -235,7 +223,7 @@ get_header(); ?>
 								if ( $contact_page ) :
 									?>
 									<a href="<?php echo esc_html( get_permalink( $contact_page->ID ) ); ?>" class="btn btn-outline-primary">
-										<i class="fas fa-envelope"></i>
+										<?php versatile_icon( 'envelope' ); ?>
 										<?php esc_html_e( 'Contact Us', 'versatile' ); ?>
 									</a>
 								<?php endif; ?>
@@ -250,7 +238,7 @@ get_header(); ?>
 								if ( $faq_page ) :
 									?>
 									<a href="<?php echo esc_html( get_permalink( $faq_page->ID ) ); ?>" class="btn btn-outline-secondary">
-										<i class="fas fa-question-circle"></i>
+										<?php versatile_icon( 'question-circle' ); ?>
 										<?php esc_html_e( 'FAQ', 'versatile' ); ?>
 									</a>
 								<?php endif; ?>
@@ -260,7 +248,7 @@ get_header(); ?>
 					
 					<div class="col-lg-6">
 						<div class="help-illustration">
-							<i class="fas fa-life-ring fa-5x"></i>
+							<?php versatile_icon( 'life-ring', array( 'class' => 'icon--5x' ) ); ?>
 						</div>
 					</div>
 				</div>
@@ -268,327 +256,5 @@ get_header(); ?>
 		</div>
 	</section>
 </main>
-
-<style>
-/* 404 Page Specific Styles */
-.error-404-main {
-	background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
-	color: white;
-}
-
-.error-404-hero {
-	padding: 100px 0;
-	text-align: center;
-}
-
-.error-404-graphic {
-	margin-bottom: 40px;
-}
-
-.error-number {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	font-size: 120px;
-	font-weight: bold;
-	margin-bottom: 20px;
-}
-
-.error-number span {
-	margin: 0 10px;
-}
-
-.number-0 {
-	position: relative;
-	color: #ffd700;
-}
-
-.number-0 i {
-	font-size: 60px;
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	animation: bounce 2s infinite;
-}
-
-@keyframes bounce {
-	0%, 20%, 50%, 80%, 100% {
-		transform: translate(-50%, -50%) translateY(0);
-	}
-	40% {
-		transform: translate(-50%, -50%) translateY(-10px);
-	}
-	60% {
-		transform: translate(-50%, -50%) translateY(-5px);
-	}
-}
-
-.error-illustration i {
-	font-size: 80px;
-	color: #ff6b6b;
-	animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-	0% {
-		transform: scale(1);
-	}
-	50% {
-		transform: scale(1.1);
-	}
-	100% {
-		transform: scale(1);
-	}
-}
-
-.error-title {
-	font-size: 2.5rem;
-	margin-bottom: 20px;
-}
-
-.error-description {
-	font-size: 1.2rem;
-	margin-bottom: 40px;
-	opacity: 0.9;
-}
-
-.error-search {
-	margin-bottom: 40px;
-}
-
-.error-search h3 {
-	font-size: 1.1rem;
-	margin-bottom: 15px;
-}
-
-.error-search-form .search-input-group {
-	display: flex;
-	max-width: 500px;
-	margin: 0 auto;
-	border-radius: 50px;
-	overflow: hidden;
-	box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-}
-
-.error-search-form .search-field {
-	flex: 1;
-	padding: 15px 20px;
-	border: none;
-	font-size: 16px;
-	outline: none;
-}
-
-.error-search-form .search-submit {
-	padding: 15px 25px;
-	border: none;
-	background: var(--primary-color);
-	color: white;
-	cursor: pointer;
-	transition: all 0.3s ease;
-}
-
-.error-search-form .search-submit:hover {
-	background: var(--primary-hover);
-}
-
-.error-actions {
-	display: flex;
-	gap: 15px;
-	justify-content: center;
-	flex-wrap: wrap;
-}
-
-.error-404-content-section {
-	padding: 80px 0;
-	background: white;
-	color: #333;
-}
-
-.helpful-widget {
-	background: #f8f9fa;
-	padding: 30px;
-	border-radius: 10px;
-	margin-bottom: 30px;
-	box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-}
-
-.helpful-widget h3 {
-	color: #333;
-	margin-bottom: 20px;
-	font-size: 1.25rem;
-}
-
-.popular-post-item,
-.recent-post-item {
-	display: flex;
-	align-items: center;
-	margin-bottom: 15px;
-	padding: 10px 0;
-	border-bottom: 1px solid #eee;
-}
-
-.popular-post-item:last-child,
-.recent-post-item:last-child {
-	border-bottom: none;
-	margin-bottom: 0;
-}
-
-.post-thumb {
-	flex-shrink: 0;
-	margin-right: 15px;
-}
-
-.post-thumb img {
-	border-radius: 8px;
-}
-
-.post-content h5 {
-	margin: 0 0 5px 0;
-	font-size: 14px;
-	line-height: 1.4;
-}
-
-.post-content h5 a {
-	color: #333;
-	text-decoration: none;
-}
-
-.post-content h5 a:hover {
-	color: var(--primary-color);
-}
-
-.post-date,
-.post-author {
-	font-size: 12px;
-	color: #666;
-}
-
-.categories-grid {
-	display: grid;
-	gap: 10px;
-}
-
-.category-item {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	padding: 12px 15px;
-	background: white;
-	border-radius: 8px;
-	text-decoration: none;
-	color: #333;
-	transition: all 0.3s ease;
-	border: 1px solid #e9ecef;
-}
-
-.category-item:hover {
-	background: var(--primary-color);
-	color: white;
-	text-decoration: none;
-}
-
-.category-name {
-	font-weight: 600;
-}
-
-.category-count {
-	font-size: 12px;
-	opacity: 0.7;
-}
-
-.error-404-tags-section {
-	padding: 60px 0;
-	background: #f8f9fa;
-}
-
-.tags-cloud {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-}
-
-.tag-link {
-	padding: 8px 15px;
-	background: white;
-	border-radius: 25px;
-	text-decoration: none;
-	color: #333;
-	border: 1px solid #e9ecef;
-	transition: all 0.3s ease;
-}
-
-.tag-link:hover {
-	background: var(--primary-color);
-	color: white;
-	text-decoration: none;
-}
-
-.error-404-help-section {
-	padding: 80px 0;
-	background: var(--primary-color);
-	color: white;
-}
-
-.help-illustration {
-	text-align: center;
-}
-
-.help-illustration i {
-	color: rgba(255,255,255,0.3);
-}
-
-.help-options {
-	margin-top: 20px;
-}
-
-.help-options .btn {
-	margin-right: 15px;
-	margin-bottom: 10px;
-}
-
-@media (max-width: 768px) {
-	.error-number {
-		font-size: 80px;
-	}
-	
-	.error-title {
-		font-size: 2rem;
-	}
-	
-	.error-actions {
-		flex-direction: column;
-		align-items: center;
-	}
-	
-	.error-actions .btn {
-		width: 100%;
-		max-width: 300px;
-	}
-}
-</style>
-
-<script>
-// Auto-focus search field
-document.addEventListener('DOMContentLoaded', function() {
-	const searchField = document.querySelector('.error-search-form .search-field');
-	if (searchField) {
-		searchField.focus();
-	}
-	
-	// Add some interactive effects
-	const errorNumber = document.querySelector('.error-number');
-	if (errorNumber) {
-		errorNumber.addEventListener('mouseenter', function() {
-			this.style.transform = 'scale(1.1)';
-			this.style.transition = 'transform 0.3s ease';
-		});
-		
-		errorNumber.addEventListener('mouseleave', function() {
-			this.style.transform = 'scale(1)';
-		});
-	}
-});
-</script>
 
 <?php get_footer(); ?>

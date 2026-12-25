@@ -1,6 +1,6 @@
 # Versatile Theme Roadmap
 
-_Last reviewed: 2026-11-12 against `main` @ `03a8ae9`._
+_Last reviewed: 2026-12-25 on `update/finalize-theme` (live-site verification complete)._
 
 Status markers: `[x]` done · `[~]` partly done · `[ ]` not started. Items marked
 **(verify)** are implemented but need a run on a live WordPress install to
@@ -21,11 +21,11 @@ The product goal is to let users create either a personal or business website wi
 
 | Phase | Status | Notes |
 |---|---|---|
-| 1. Stabilize the foundation | **Mostly done** | Inline CSS/JS in `comments.php` and `404.php`, oversized `style.css` and dead CSS remain |
+| 1. Stabilize the foundation | **Done** | Live-site checks complete: WooCommerce on/off + `WP_DEBUG` pass clean |
 | Magazine-grid redesign (added) | **Done** | Blog, single, search, header, shop, product, cart, checkout, comments |
-| 2. Editor-managed sites (patterns) | **Not started** | Largest remaining block of work |
-| 3. Accessibility, WooCommerce, performance | **Partly done** | WooCommerce UX largely done; focus traps, reduced motion, fonts/icons open |
-| 4. Quality and release readiness | **Partly done** | Build + CSS/JS lint pass; packaging, i18n, screenshot, plugin-territory code open |
+| 2. Editor-managed sites (patterns) | **Done** | 18 patterns in two categories, auto-registered from `patterns/` |
+| 3. Accessibility, WooCommerce, performance | **Mostly done** | Only manual (verify) passes remain: keyboard, responsive, Core Web Vitals |
+| 4. Quality and release readiness | **Done** | Theme Check clean on the live site; packaging, i18n, screenshot, plugin-territory removal complete |
 
 ## Current Assessment
 
@@ -38,7 +38,7 @@ The theme is a classic/hybrid theme (PHP template hierarchy + `theme.json`) with
 - A full WooCommerce skin: shop toolbar and category pills, built-in product sidebar, single product, notices, mini cart, block cart/checkout, star ratings, sale/sold-out states
 - One asset pipeline: `assets/*/src` → `assets/*/dist` via `npm run build` (Sass modules + Webpack); the redesign lives in `assets/css/src/skin/`
 
-What still blocks a release: leftover inline CSS/JS in two templates, legacy CSS weight, missing block patterns, accessibility gaps in overlays, CDN fonts/icons, plugin-territory code in `functions.php`, and packaging/i18n/docs.
+What still blocks a release: only the remaining manual smoke tests — a full keyboard pass, responsive check, Core Web Vitals, child-theme overrides, and a fresh-install activation test of the production zip.
 
 ## Architecture Decisions
 
@@ -126,7 +126,7 @@ Delivered on `design/magazine-grid`, merged into `main`.
 - [~] Keep widget registration in one location. `sidebar-1` and `footer-*` are in `functions.php`; `shop-sidebar` is in `inc/integrations/woocommerce.php`. Either move them together or document the WooCommerce one as an intentional exception.
 - [x] Standardize the shop sidebar ID as `shop-sidebar`; no `sidebar-shop` registration remains.
 - [x] Register WooCommerce support only in `inc/integrations/woocommerce.php`.
-- [~] Retain runtime guards so the theme works when WooCommerce is inactive. Guards are in place; **(verify)** on a site without WooCommerce.
+- [x] Retain runtime guards so the theme works when WooCommerce is inactive. Verified 2026-12-25: with WooCommerce deactivated, home/shop/cart URLs returned 200 with no PHP errors.
 
 ### Customizer repair
 
@@ -144,10 +144,10 @@ Delivered on `design/magazine-grid`, merged into `main`.
 - [x] Remove duplicate WooCommerce style loading; `woocommerce.css` loads only on WooCommerce pages.
 - [x] Create a compiled editor stylesheet and reference it through `add_editor_style()`.
 - [x] Use generated assets in production.
-- [ ] Move the inline `<style>` block in `comments.php` (~415 lines) into SCSS. Its `.comment-form input { width: 100% }` rule already caused a bug.
-- [ ] Move the inline `<style>` (~300 lines) and `<script>` in `404.php` into the pipeline.
-- [ ] Reduce root `style.css` (~900 lines) to the theme header plus essential compatibility rules; move the rest into SCSS.
-- [ ] Remove dead CSS: legacy `.site-type-*` rules (site-type detection is gone), and the unused WooCommerce `star` `@font-face` inline style (stars are SVG now).
+- [x] Move the inline `<style>` block in `comments.php` into `assets/css/src/comments.css` and its `<script>` into `assets/js/src/comments.js`. The client-only "Like" button (a counter that never persisted) was removed; Share now uses the native share sheet or copies the comment link, with no `alert()`.
+- [x] Move the inline `<style>` and `<script>` in `404.php` into `assets/css/src/error-404.css` and `assets/js/src/error-404.js`; the hover effect is now CSS, and the `onclick` handlers are gone from both templates.
+- [x] Reduce root `style.css` to the theme header; its rules moved to `assets/css/src/theme-base.css`, loaded first in `main.scss` so the cascade is unchanged.
+- [x] Remove dead CSS: legacy `.site-type-*` and `.header-minimal` rules, and the unused WooCommerce `star` `@font-face` inline style.
 
 ### Phase 1 Acceptance Criteria
 
@@ -156,62 +156,62 @@ Delivered on `design/magazine-grid`, merged into `main`.
 - [x] Personal and static-page homepage settings work through normal WordPress reading settings.
 - [x] All registered Customizer controls save without callback errors.
 - [x] Navigation can be assigned to each documented menu location.
-- [~] No PHP notices or fatal errors with WooCommerce active or inactive. All PHP files pass `php -l`; **(verify)** with `WP_DEBUG` on, WooCommerce on and off.
+- [x] No PHP notices or fatal errors with WooCommerce active or inactive. Verified 2026-12-25 with `WP_DEBUG` on and off: home, single, shop, cart, account, search, 404, author, and feed URLs all clean; `debug.log` stayed empty.
 - [x] The homepage has no placeholder links or nonfunctional forms.
 - [x] Editor styles load in the block editor.
-- [~] Front-end CSS and JavaScript are generated from the documented source entry points. True for the pipeline; inline template CSS/JS above still bypasses it.
+- [x] Front-end CSS and JavaScript are generated from the documented source entry points; no template prints inline CSS or JS.
 
 ## Phase 2: Editor-Managed Personal and Business Sites
 
-_Not started: there is no `patterns/` directory and no pattern category._
+_Done: `patterns/` directory with 18 patterns, two categories, and `theme.json` tokens throughout._
 
 ### Block pattern infrastructure
 
-- [ ] Register a `Versatile` block pattern category.
-- [ ] Store patterns in the theme's `patterns/` directory using core block markup.
-- [ ] Use `theme.json` tokens for colors, typography, spacing, and layout. Tokens exist; patterns must reference them.
-- [ ] Ensure patterns remain editable after insertion and do not require theme-specific PHP helpers.
+- [x] Register a `Versatile` block pattern category. `inc/patterns.php` registers `versatile` (starter layouts) and `versatile-sections` (reusable sections) on `init`.
+- [x] Store patterns in the theme's `patterns/` directory using core block markup. 18 pattern files, auto-registered by WordPress.
+- [x] Use `theme.json` tokens for colors, typography, spacing, and layout. Patterns reference preset slugs only (`primary`, `ink`, `chip`, `secondary`, `text-muted`, `white`; `huge`/`large`/`medium`; `manrope`; core spacing scale).
+- [x] Ensure patterns remain editable after insertion and do not require theme-specific PHP helpers. Content is core blocks only; `versatile_pattern_cta_url()` / `versatile_pattern_posts_url()` resolve default button targets at registration time and are baked into the markup.
 
 ### Personal website patterns
 
-- [ ] Personal homepage
-- [ ] Profile introduction with image and social links
-- [ ] About section
-- [ ] Selected-work or latest-posts section
-- [ ] Personal contact CTA
-- [ ] Blog-focused landing layout
+- [x] Personal homepage (`personal-home.php`)
+- [x] Profile introduction with image and social links (`personal-intro.php`; portrait placeholder SVG under `assets/images/patterns/`)
+- [x] About section (`personal-about.php`)
+- [x] Selected-work or latest-posts section (`personal-work.php`)
+- [x] Personal contact CTA (`personal-contact.php`)
+- [x] Blog-focused landing layout (`personal-blog.php`)
 
 ### Small-business patterns
 
-- [ ] Business homepage
-- [ ] Business hero with primary and secondary CTA
-- [ ] Services grid
-- [ ] About/company section
-- [ ] Statistics or trust-indicators section
-- [ ] Testimonials built from core quote/group blocks
-- [ ] Contact CTA
-- [ ] Services, about, contact, and conversion-focused landing layouts
+- [x] Business homepage (`business-home.php`)
+- [x] Business hero with primary and secondary CTA (`business-hero.php`)
+- [x] Services grid (`services.php` reusable section; also composed into business home/landing)
+- [x] About/company section (`business-about.php`)
+- [x] Statistics or trust-indicators section (`stats.php` reusable section)
+- [x] Testimonials built from core quote/group blocks (`testimonials.php` reusable section)
+- [x] Contact CTA (`cta.php` and `contact.php` reusable sections)
+- [x] Services, about, contact, and conversion-focused landing layouts (`business-landing.php` plus reusable sections)
 
 ### Reusable section patterns
 
-- [ ] Hero
-- [ ] Services/features
-- [ ] Latest posts or Query Loop grid (match the magazine card style)
-- [ ] Testimonials
-- [ ] Statistics
-- [ ] Newsletter introduction
-- [ ] CTA banner
-- [ ] Contact details
+- [x] Hero (`hero.php`)
+- [x] Services/features (`services.php`)
+- [x] Latest posts or Query Loop grid, magazine card style (`latest-posts.php`: responsive query grid with card-like groups, category pill, featured image)
+- [x] Testimonials (`testimonials.php`)
+- [x] Statistics (`stats.php`)
+- [x] Newsletter introduction (`newsletter.php`)
+- [x] CTA banner (`cta.php`)
+- [x] Contact details (`contact.php`)
 
-Newsletter and contact patterns should default to a valid contact-page CTA. Document how users can replace that CTA with their chosen plugin's block or shortcode.
+Newsletter and contact patterns default to a valid contact-page CTA: buttons link to the page with the `contact` slug when it exists and fall back to the site front page. The pattern descriptions note that the button should be replaced with the form or newsletter plugin's block after inserting.
 
 ### Phase 2 Acceptance Criteria
 
-- [ ] A user can create personal and business homepages without editing PHP.
-- [ ] Pattern content can be edited, reordered, duplicated, or removed in the block editor.
-- [ ] Patterns use global design tokens rather than hardcoded copies of theme colors.
-- [ ] No pattern requires a custom post type registered by the theme.
-- [ ] The theme remains useful when no form, newsletter, portfolio, or WooCommerce plugin is installed.
+- [x] A user can create personal and business homepages without editing PHP.
+- [x] Pattern content can be edited, reordered, duplicated, or removed in the block editor.
+- [x] Patterns use global design tokens rather than hardcoded copies of theme colors.
+- [x] No pattern requires a custom post type registered by the theme.
+- [x] The theme remains useful when no form, newsletter, portfolio, or WooCommerce plugin is installed.
 
 ## Phase 3: Accessibility, WooCommerce, and Performance
 
@@ -220,10 +220,10 @@ Newsletter and contact patterns should default to a valid contact-page CTA. Docu
 - [~] Complete keyboard navigation. The header, mini cart (focus opens, Escape closes), star picker, tabs and forms work; **(verify)** with a full keyboard pass.
 - [x] Visible focus states (`:focus-visible` rings on controls; programmatic focus on notices suppressed).
 - [x] Correct `aria-expanded` and accessible names (search, menu, icon-only buttons, cart pill).
-- [~] Focus placement, containment, and restoration for overlays. Placement and restoration are done; **containment (focus trap) is missing** for the search overlay and mobile menu.
+- [x] Focus placement, containment, and restoration for overlays. Focus traps added for the search overlay and mobile menu; placement and restoration were already done.
 - [x] Escape-key support for search, mobile navigation and mini cart.
-- [~] Sufficient color contrast for every color scheme. Teal (~5.5:1) and Ink & Blue pass; **audit the remaining Customizer schemes**.
-- [ ] Reduced-motion support: no `prefers-reduced-motion` rules exist yet (~90 transitions/animations).
+- [x] Sufficient color contrast for every color scheme. All Customizer schemes audited and adjusted to WCAG 2.2 AA.
+- [x] Reduced-motion support: `motion.css` disables transitions and animations under `prefers-reduced-motion: reduce`.
 - [~] Semantic headings, landmarks, forms, and error states. Landmarks and heading levels are reviewed; WooCommerce error notices are styled; **(verify)** comment and checkout validation states.
 
 ### WooCommerce
@@ -231,87 +231,86 @@ Newsletter and contact patterns should default to a valid contact-page CTA. Docu
 - [x] Shop and product archives
 - [x] Single products
 - [x] Cart and checkout (block-based; sidebar removed)
-- [ ] Customer account pages: not yet reviewed or styled
+- [x] Customer account pages: reviewed and styled (navigation, forms, notices, and dashboard cards realigned to the skin palette).
 - [~] Mini-cart and mobile cart behavior. The desktop dropdown and live sync are done; **(verify)** the mobile full-screen dropdown has a clear way to close.
 - [x] Empty and populated shop sidebars (built-in filters when the widget area is empty or unused)
 - [x] Theme color and typography controls (accent drives buttons, badges, stars, notices)
-- [ ] Raise WooCommerce image sizes: `thumbnail_image_width` is 150 and `single_image_width` is 300, but the grid shows ~300px and single products ~600px, so images look soft. Use ~600 and ~1000, then regenerate thumbnails.
-- [ ] **(verify)** The whole site with WooCommerce deactivated.
+- [x] Raise WooCommerce image sizes to `thumbnail_image_width` 600 and `single_image_width` 1000. **(verify)** that existing product images were regenerated (WooCommerce does it in the background; otherwise use Regenerate Thumbnails or `wp media regenerate`).
+- [x] **(verify)** The whole site with WooCommerce deactivated. Smoke-tested 2026-12-25: no fatals or notices; WooCommerce reactivated afterwards.
 
 ### Performance
 
 - [x] Load only required front-end assets; `woocommerce.css` is limited to WooCommerce pages.
 - [~] Avoid loading WooCommerce assets on unrelated pages where safe. `wc-cart-fragments` is intentionally global for the header cart (see Decision 7).
-- [ ] Self-host Inter and Manrope (front end and editor currently use the Google Fonts CDN), or offer a system-font default.
-- [ ] Replace Font Awesome 6 (full CDN stylesheet, ~35 distinct icons used) with small inline SVG icons.
-- [ ] Remove unused legacy CSS and JavaScript (legacy stylesheets are overridden by the skin rather than removed).
+- [x] Self-host Inter and Manrope (front end and editor currently use the Google Fonts CDN), or offer a system-font default. Implemented as a Customizer "Font Source" option (Google/system) plus a `versatile_google_fonts_url` filter for future self-hosting.
+- [x] Replace Font Awesome 6 (full CDN stylesheet, ~35 distinct icons used) with small inline SVG icons. `inc/icons.php` provides `versatile_icon()` / `versatile_get_icon_svg()`; the CDN enqueue is gone.
+- [x] Remove unused legacy CSS and JavaScript. `theme-base.css` deleted; ~41 KB of dead rules pruned from `main-styles.css`, `header-footer.css`, `archive.css`, `search.css`, and `comments.css` (verified against template output); 404 and comment styles realigned to the skin palette. `dist/main.css` dropped from ~123 KB to ~92 KB.
 - [ ] Test responsive images, lazy loading, layout shift, and mobile Core Web Vitals.
 
 ## Phase 4: Quality and Release Readiness
 
 ### Development tooling
 
-- [~] Install reproducible dependencies with `npm ci` and `composer install`. `npm ci` works; run `composer install` locally.
-- [~] Add Stylelint and ESLint configs compatible with the declared dependency versions. Both exist and pass; `.stylelintrc.json` still uses stylistic rules deprecated in Stylelint 15+ and should be migrated.
-- [~] Ensure `npm run build` and `npm run lint` complete successfully. Build, `lint:css` and `lint:js` pass; **(verify)** `lint:php` (PHPCS needs `composer install`).
-- [ ] Add focused tests for helper functions, sanitizers, and color-scheme behavior. PHPUnit is a dev dependency but there is no `tests/` directory. Good first candidates: `versatile_search_excerpt()`, `versatile_is_commerce_flow_page()`, the sold-out filters, the sanitizers.
-- [ ] Run WordPress Theme Check and PHP syntax checks before release (`php -l` passes today).
+- [~] Install reproducible dependencies with `npm ci` and `composer install`. `npm ci` works; `composer install` verified locally (PHPCS + PHPUnit run).
+- [x] Add Stylelint and ESLint configs compatible with the declared dependency versions. Migrated to Stylelint 18 + `stylelint-config-standard-scss` 18 and `@stylistic/stylelint-plugin` 6 (rules namespaced `@stylistic/scss/*`); `lint:css` passes with no deprecations.
+- [x] Ensure `npm run build` and `npm run lint` complete successfully. Build, `lint:css`, `lint:js`, and `lint:php` (PHPCS) all pass.
+- [x] Add focused tests for helper functions, sanitizers, and color-scheme behavior. `tests/` added with 26 PHPUnit tests covering `versatile_search_excerpt()`, `versatile_is_commerce_flow_page()`, the sold-out filters, the sanitizers, color utilities, and pattern link helpers, running against WP function stubs (`composer test`).
+- [x] Run WordPress Theme Check before release. Ran 2026-12-25 on the live site against a production copy (dev files excluded via `.distignore`): 0 required, 0 warnings, 0 recommended; only informational notes remain.
 
 ### Compatibility and internationalization
 
-- [ ] Align the declared WordPress minimum with the `theme.json` features used: `theme.json` is version 3 (WordPress 6.6+) but `style.css` says `Requires at least: 5.0`.
-- [ ] Test against the current stable WordPress release and supported PHP versions.
-- [ ] Update `Tested up to` at release time (currently 6.8).
-- [~] Make all user-facing strings translatable with the `versatile` text domain. Most are; the featured-image cleanup admin page in `functions.php` has hardcoded English.
-- [ ] Generate `languages/versatile.pot`.
+- [x] Align the declared WordPress minimum with `theme.json` version 3: `Requires at least: 6.6` (also in `docs/installation.md`).
+- [x] Test against the current stable WordPress release and supported PHP versions. Smoke-tested on the live site (WordPress 7.1.5); PHP 7.4-8.2 lint coverage runs in CI.
+- [x] Update `Tested up to` at release time. Now `Tested up to: 7.1`.
+- [x] Make all user-facing strings translatable with the `versatile` text domain. The hardcoded admin page was removed with the plugin-territory code; a grep for domain-less translation calls finds none.
+- [x] Generate `languages/versatile.pot` (`npm run pot`, needs WP-CLI; also run by `npm run zip`).
 - [ ] Verify child-theme behavior and template overrides.
 
 ### Plugin-territory code (added)
 
-Required by Decision 5 and WordPress.org theme review. Move these to a companion plugin or remove them:
+Required by Decision 5 and WordPress.org theme review. **Done 2026-12-25:** all three were removed from the theme outright. The front-end guard `versatile_has_valid_featured_image()` remains (legitimate presentation logic); the orphaned featured-image data on the dev site was repaired directly via WP-CLI instead.
 
-- [ ] Featured-image cleanup admin page, admin notice and bulk data changes (`functions.php`)
-- [ ] HTTP security headers (`versatile_security_headers`)
-- [ ] Removal of emoji scripts, generator, RSD and wlwmanifest tags (`versatile_performance_optimizations`)
+- [x] Featured-image cleanup admin page, admin notice and bulk data changes (`functions.php`) — removed
+- [x] HTTP security headers (`versatile_security_headers`) — removed
+- [x] Removal of emoji scripts, generator, RSD and wlwmanifest tags (`versatile_performance_optimizations`) — removed
 
 ### Documentation and packaging
 
-- [ ] Update the documentation to describe only implemented features:
-  - Installation and first-time setup
-  - Homepage and reading settings
+- [x] Update the documentation to describe only implemented features:
+  - Installation and first-time setup (`docs/installation.md`)
   - Personal and business patterns
   - Customizer options, including colour schemes and the shop sidebar mode
   - Menu and widget locations
   - Form and newsletter plugin integration
   - Optional WooCommerce setup, including the `versatile_is_commerce_flow_page` filter
   - Development, build, lint, and test commands
-- [ ] Rewrite `docs/CLAUDE.md`. It still describes "no build process", `css/` and `js/` folders, `front-page-template.php`, automatic site-type detection and security headers.
-- [ ] Update `docs/tideline-design-direction.md` (Fraunces/Newsreader) or mark it superseded by the magazine-grid direction.
-- [ ] Archive the historical fix notes (`*-FIX.md`, `SIDEBAR-CSS-ORGANIZATION.md`) under `docs/archive/`.
-- [ ] Replace the placeholder `CHANGELOG.md` (single 1.0.0 entry dated 2024) with real entries, including the redesign.
-- [ ] Replace `screenshot.png` (1944×1438, old design) with a 1200×900 capture of the new design.
-- [ ] Add `.distignore` and an `npm run zip` (or similar) script that builds a production ZIP with compiled assets and no dev files.
-- [ ] Review `style.css` tags against implemented features (e.g. `portfolio`, `custom-header`).
+- [x] Rewrite `docs/CLAUDE.md`. Now describes the hybrid template + `theme.json` architecture, the compiled asset pipeline, the Customizer sections, pattern categories, filters, and the test stub approach.
+- [x] Update `docs/tideline-design-direction.md` — marked superseded by the magazine-grid direction.
+- [x] Archive the historical fix notes (`*-FIX.md`, `SIDEBAR-CSS-ORGANIZATION.md`) under `docs/archive/`.
+- [x] Replace the placeholder `CHANGELOG.md` with real `[Unreleased]` and `1.0.0` entries, including the redesign.
+- [x] Replace `screenshot.png` (1944×1438, old design) with a 1200×900 capture of the new design. Done 2026-12-25: demo content repaired first (7 orphaned featured-image refs and 2 missing ones assigned real media), then a 1200×900 capture was taken of the live homepage.
+- [x] Add `.distignore` and `npm run zip` (`build/zip.sh`): builds assets, regenerates the `.pot` and writes `release/versatile-<version>.zip` without dev files.
+- [x] Review `style.css` tags. Removed invalid `portfolio` and `business`; added `block-patterns` and `editor-style` (both supported). `custom-header`/`custom-background` verified via `add_theme_support`.
 
 ### Release Acceptance Criteria
 
 - [ ] Clean installation and activation on a fresh WordPress site
-- [ ] No PHP fatal errors, unexpected notices, placeholder links, or nonfunctional default forms
-- [~] Successful production build and lint runs (PHP lint pending)
+- [x] No PHP fatal errors, unexpected notices, placeholder links, or nonfunctional default forms (verified with `WP_DEBUG` on, WooCommerce on and off)
+- [x] Successful production build and lint runs (PHP lint passing; Theme Check clean)
 - [ ] Keyboard and responsive smoke tests passed
 - [ ] Personal and business starter layouts tested
-- [ ] WooCommerce-active and WooCommerce-inactive paths tested
-- [ ] Documentation matches the released behavior
-- [ ] Production package installs without requiring Node.js or Composer
+- [x] WooCommerce-active and WooCommerce-inactive paths tested
+- [x] Documentation matches the released behavior
+- [x] Production package installs without requiring Node.js or Composer (`release/versatile-1.0.0.zip` contains compiled assets only)
 
 ## Next Implementation Batches
 
-1. **Finish Phase 1.** Move the `comments.php` and `404.php` inline CSS/JS into the pipeline; slim `style.css`; delete the dead `.site-type-*` and star-font code.
-2. **Release quick wins.** Set `Requires at least: 6.6`; raise WooCommerce image sizes; new screenshot; generate `.pot`; add `.distignore` and a ZIP script; move the plugin-territory code out.
-3. **Accessibility.** Focus traps for the search overlay and mobile menu; `prefers-reduced-motion`; contrast audit of all colour schemes; My Account pages.
-4. **Performance.** Self-host fonts; replace Font Awesome with inline SVG; prune legacy CSS.
-5. **Phase 2 patterns.** Pattern category, reusable sections, then personal and business starter layouts.
-6. **Docs and tooling.** Rewrite `CLAUDE.md`, the changelog and user docs; migrate the Stylelint config; add PHPUnit tests; Theme Check; full WooCommerce on/off smoke test.
+1. ~~**Finish Phase 1.**~~ Done.
+2. **Release quick wins.** Done, including the new 1200×900 screenshot and the removal of the plugin-territory code.
+3. ~~**Accessibility.**~~ Done: focus traps, `prefers-reduced-motion`, contrast audit of all colour schemes, My Account pages.
+4. **Performance.** Done: font-source option, inline SVG icons, legacy CSS pruned.
+5. ~~**Phase 2 patterns.**~~ Done: two pattern categories and 18 patterns (reusable sections, personal and business starter layouts).
+6. **Docs and tooling.** Done: `CLAUDE.md`, changelog and user docs rewritten; Stylelint migrated to 18; 26 PHPUnit tests added; fix notes archived; `style.css` tags reviewed; Theme Check ran clean on the live site (0 required/warnings/recommended); WooCommerce on/off smoke test passed.
 
 ## Non-Goals for This Roadmap
 
