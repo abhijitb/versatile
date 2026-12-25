@@ -53,7 +53,7 @@ $versatile_page_sidebar = ! versatile_is_commerce_flow_page();
 								edit_post_link(
 									sprintf(
 										wp_kses(
-											// translators: %s is the theme name.
+											/* translators: %s: Name of current post. Only visible to screen readers. */
 											__( 'Edit <span class="screen-reader-text">%s</span>', 'versatile' ),
 											array(
 												'span' => array(

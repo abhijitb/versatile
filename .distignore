@@ -16,8 +16,12 @@
 /package-lock.json
 /phpcs.xml
 /phpcs-report.xml
+/phpunit.xml.dist
+/tests
+/.qoder
+/.phpunit.result.cache
 /README.md
-/docs/*.md
+/docs
 *.map
 *.log
 .DS_Store

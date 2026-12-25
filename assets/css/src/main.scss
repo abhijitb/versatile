@@ -3,9 +3,9 @@
  * Front-end stylesheet entry point.
  */
 
-@use 'theme-base';
 @use 'main-styles';
 @use 'header-footer';
+@use 'icons';
 @use 'sidebar' as sidebar-styles;
 @use 'archive' as archive-styles;
 @use 'author';
@@ -20,3 +20,7 @@
 // the cascade is unchanged.
 @use 'comments';
 @use 'error-404' as error-404-styles;
+
+// Reduced-motion support must come last: it intentionally overrides every
+// transition and animation with !important.
+@use 'motion';

@@ -13,7 +13,38 @@ import './error-404';
     'use strict';
 
     $(document).ready(function() {
-        
+
+        // Respect the OS-level reduced-motion preference for scripted scrolling.
+        function prefersReducedMotion() {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+
+        // Keep keyboard focus inside a modal overlay while it is open.
+        function initFocusTrap(overlay) {
+            const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+            overlay.on('keydown', function(e) {
+                if (e.key !== 'Tab') {
+                    return;
+                }
+                const focusable = overlay.find(focusableSelector).filter(':visible');
+                if (!focusable.length) {
+                    e.preventDefault();
+                    return;
+                }
+                const first = focusable.first();
+                const last = focusable.last();
+
+                if (e.shiftKey && document.activeElement === first[0]) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last[0]) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            });
+        }
+
         // Search Overlay Functions
         function initSearchOverlay() {
             const searchToggle = $('.search-toggle');
@@ -53,7 +84,10 @@ import './error-404';
                     closeSearchOverlay();
                 }
             });
-            
+
+            // Contain keyboard focus while the overlay is open.
+            initFocusTrap(searchOverlay);
+
             function closeSearchOverlay() {
                 searchOverlay.removeClass('active').attr('aria-hidden', 'true');
                 searchToggle.attr('aria-expanded', 'false').focus();
@@ -74,6 +108,11 @@ import './error-404';
                 mobileOverlay.addClass('active').attr('aria-hidden', 'false');
                 $('body').addClass('mobile-menu-open');
                 $(this).attr('aria-expanded', 'true');
+
+                // Move focus into the overlay after the slide-in animation.
+                setTimeout(function() {
+                    mobileClose.focus();
+                }, 300);
             });
             
             // Close mobile menu
@@ -95,7 +134,17 @@ import './error-404';
                     closeMobileMenu();
                 }
             });
-            
+
+            // Contain keyboard focus while the overlay is open.
+            initFocusTrap(mobileOverlay);
+
+            // Close on desktop resize so no orphaned overlay state remains.
+            $(window).on('resize', function() {
+                if ($(window).width() > 991 && mobileOverlay.hasClass('active')) {
+                    closeMobileMenu();
+                }
+            });
+
             function closeMobileMenu() {
                 mobileOverlay.removeClass('active').attr('aria-hidden', 'true');
                 $('body').removeClass('mobile-menu-open');
@@ -179,9 +228,13 @@ import './error-404';
                 
                 backToTop.on('click', function(e) {
                     e.preventDefault();
-                    $('html, body').animate({
-                        scrollTop: 0
-                    }, 600);
+                    if (prefersReducedMotion()) {
+                        window.scrollTo(0, 0);
+                    } else {
+                        $('html, body').animate({
+                            scrollTop: 0
+                        }, 600);
+                    }
                 });
             }
         }
@@ -241,9 +294,13 @@ import './error-404';
                 }
                 if (target.length && target.is(':visible')) {
                     e.preventDefault();
-                    $('html, body').animate({
-                        scrollTop: target.offset().top - 80
-                    }, 600);
+                    if (prefersReducedMotion()) {
+                        window.scrollTo(0, target.offset().top - 80);
+                    } else {
+                        $('html, body').animate({
+                            scrollTop: target.offset().top - 80
+                        }, 600);
+                    }
                 }
             });
         }
@@ -284,15 +341,6 @@ import './error-404';
         initSmoothScrolling();
         initLazyLoading();
 
-        // Window resize handler
-        $(window).on('resize', function() {
-            // Close mobile menu on resize
-            if ($(window).width() > 991) {
-                $('.mobile-menu-overlay').removeClass('active').attr('aria-hidden', 'true');
-                $('body').removeClass('mobile-menu-open');
-                $('.menu-toggle').attr('aria-expanded', 'false');
-            }
-        });
         
         // Accessibility enhancements
         $(document).on('keydown', function(e) {

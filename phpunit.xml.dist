@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.6/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         convertDeprecationsToExceptions="true">
+    <testsuites>
+        <testsuite name="Versatile Theme Tests">
+            <file>tests/TestColorUtilities.php</file>
+            <file>tests/TestSanitizers.php</file>
+            <file>tests/TestSearchExcerpt.php</file>
+            <file>tests/TestPatternHelpers.php</file>
+            <file>tests/TestCommerceFlow.php</file>
+        </testsuite>
+    </testsuites>
+</phpunit>

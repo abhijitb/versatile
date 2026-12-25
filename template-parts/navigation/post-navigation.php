@@ -25,7 +25,7 @@ if ( ! $previous_post && ! $next_post ) {
 			<div class="nav-previous">
 				<a href="<?php echo esc_url( get_permalink( $previous_post ) ); ?>" rel="prev">
 					<div class="nav-direction">
-						<i class="fas fa-chevron-left"></i>
+						<?php versatile_icon( 'chevron-left' ); ?>
 						<span class="nav-text"><?php esc_html_e( 'Previous Post', 'versatile' ); ?></span>
 					</div>
 					<div class="nav-title">
@@ -45,7 +45,7 @@ if ( ! $previous_post && ! $next_post ) {
 				<a href="<?php echo esc_url( get_permalink( $next_post ) ); ?>" rel="next">
 					<div class="nav-direction">
 						<span class="nav-text"><?php esc_html_e( 'Next Post', 'versatile' ); ?></span>
-						<i class="fas fa-chevron-right"></i>
+						<?php versatile_icon( 'chevron-right' ); ?>
 					</div>
 					<div class="nav-title">
 						<?php echo esc_html( get_the_title( $next_post ) ); ?>

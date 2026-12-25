@@ -20,12 +20,12 @@ get_header(); ?>
 					<div class="error-number">
 						<span class="number-4">4</span>
 						<span class="number-0">
-							<i class="fas fa-search"></i>
+							<?php versatile_icon( 'search' ); ?>
 						</span>
 						<span class="number-4">4</span>
 					</div>
 					<div class="error-illustration">
-						<i class="fas fa-exclamation-triangle"></i>
+						<?php versatile_icon( 'exclamation-triangle' ); ?>
 					</div>
 				</div>
 				
@@ -38,29 +38,17 @@ get_header(); ?>
 					<!-- Search Form -->
 					<div class="error-search">
 						<h3><?php esc_html_e( 'Try searching for what you need:', 'versatile' ); ?></h3>
-						<form role="search" method="get" class="error-search-form" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-							<div class="search-input-group">
-								<input type="search" 
-										class="search-field" 
-										placeholder="<?php esc_attr_e( 'Search...', 'versatile' ); ?>" 
-										name="s" 
-										title="<?php esc_attr_e( 'Search for:', 'versatile' ); ?>"
-										autocomplete="off">
-								<button type="submit" class="search-submit">
-									<i class="fas fa-search"></i>
-								</button>
-							</div>
-						</form>
+						<?php get_search_form(); ?>
 					</div>
 					
 					<!-- Action Buttons -->
 					<div class="error-actions">
 						<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="btn btn-primary btn-lg">
-							<i class="fas fa-home"></i>
+							<?php versatile_icon( 'home' ); ?>
 							<?php esc_html_e( 'Go to Homepage', 'versatile' ); ?>
 						</a>
 						<button type="button" class="btn btn-secondary btn-lg js-history-back">
-							<i class="fas fa-arrow-left"></i>
+							<?php versatile_icon( 'arrow-left' ); ?>
 							<?php esc_html_e( 'Go Back', 'versatile' ); ?>
 						</button>
 					</div>
@@ -134,7 +122,7 @@ get_header(); ?>
 											<span class="category-name"><?php echo esc_html( $category_object->name ); ?></span>
 											<span class="category-count"><?php echo esc_html( $category_object->count ); ?> <?php echo esc_html( _n( 'post', 'posts', $category_object->count, 'versatile' ) ); ?></span>
 										</div>
-										<i class="fas fa-arrow-right"></i>
+										<?php versatile_icon( 'arrow-right' ); ?>
 									</a>
 								<?php endforeach; ?>
 							</div>
@@ -235,7 +223,7 @@ get_header(); ?>
 								if ( $contact_page ) :
 									?>
 									<a href="<?php echo esc_html( get_permalink( $contact_page->ID ) ); ?>" class="btn btn-outline-primary">
-										<i class="fas fa-envelope"></i>
+										<?php versatile_icon( 'envelope' ); ?>
 										<?php esc_html_e( 'Contact Us', 'versatile' ); ?>
 									</a>
 								<?php endif; ?>
@@ -250,7 +238,7 @@ get_header(); ?>
 								if ( $faq_page ) :
 									?>
 									<a href="<?php echo esc_html( get_permalink( $faq_page->ID ) ); ?>" class="btn btn-outline-secondary">
-										<i class="fas fa-question-circle"></i>
+										<?php versatile_icon( 'question-circle' ); ?>
 										<?php esc_html_e( 'FAQ', 'versatile' ); ?>
 									</a>
 								<?php endif; ?>
@@ -260,7 +248,7 @@ get_header(); ?>
 					
 					<div class="col-lg-6">
 						<div class="help-illustration">
-							<i class="fas fa-life-ring fa-5x"></i>
+							<?php versatile_icon( 'life-ring', array( 'class' => 'icon--5x' ) ); ?>
 						</div>
 					</div>
 				</div>

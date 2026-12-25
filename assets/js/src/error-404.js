@@ -3,7 +3,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', function () {
-    const searchField = document.querySelector('.error-search-form .search-field');
+    const searchField = document.querySelector('.error-search .search-field');
     if (searchField) {
         searchField.focus({ preventScroll: true });
     }

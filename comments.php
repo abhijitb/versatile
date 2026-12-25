@@ -49,7 +49,7 @@ if ( ! function_exists( 'versatile_comment_callback' ) ) {
 								?>
 								<?php if ( get_the_author_meta( 'ID' ) === $comment->user_id ) : ?>
 									<span class="author-badge">
-										<i class="fas fa-crown"></i>
+										<?php versatile_icon( 'crown' ); ?>
 										<?php esc_html_e( 'Author', 'versatile' ); ?>
 									</span>
 								<?php endif; ?>
@@ -57,7 +57,7 @@ if ( ! function_exists( 'versatile_comment_callback' ) ) {
 							
 							<div class="comment-meta">
 								<time class="comment-date" datetime="<?php comment_time( 'c' ); ?>">
-									<i class="fas fa-clock"></i>
+									<?php versatile_icon( 'clock' ); ?>
 									<a href="<?php echo esc_url( get_comment_link( $comment->comment_ID ) ); ?>">
 										<?php
 										printf(
@@ -72,7 +72,7 @@ if ( ! function_exists( 'versatile_comment_callback' ) ) {
 								
 								<?php if ( '0' === $comment->comment_approved ) : ?>
 									<span class="comment-awaiting-moderation">
-										<i class="fas fa-hourglass-half"></i>
+										<?php versatile_icon( 'hourglass-half' ); ?>
 										<?php esc_html_e( 'Your comment is awaiting moderation.', 'versatile' ); ?>
 									</span>
 								<?php endif; ?>
@@ -90,7 +90,7 @@ if ( ! function_exists( 'versatile_comment_callback' ) ) {
 										'max_depth'  => $max_depth,
 										'before'     => '<div class="reply-link">',
 										'after'      => '</div>',
-										'reply_text' => '<i class="fas fa-reply"></i> ' . esc_html__( 'Reply', 'versatile' ),
+										'reply_text' => versatile_get_icon_svg( 'reply' ) . ' ' . esc_html__( 'Reply', 'versatile' ),
 									)
 								)
 							);
@@ -99,7 +99,7 @@ if ( ! function_exists( 'versatile_comment_callback' ) ) {
 							<?php if ( current_user_can( 'edit_comment', $comment->comment_ID ) ) : ?>
 								<div class="edit-link">
 									<a href="<?php echo esc_url( get_edit_comment_link() ); ?>">
-										<i class="fas fa-edit"></i>
+										<?php versatile_icon( 'edit' ); ?>
 										<?php esc_html_e( 'Edit', 'versatile' ); ?>
 									</a>
 								</div>
@@ -121,7 +121,7 @@ if ( ! function_exists( 'versatile_comment_callback' ) ) {
 					<div class="comment-footer">
 						<div class="comment-share">
 							<button type="button" class="share-btn js-share-comment" data-url="<?php echo esc_url( get_comment_link() ); ?>" data-copied="<?php esc_attr_e( 'Link copied', 'versatile' ); ?>">
-								<i class="fas fa-share"></i>
+								<?php versatile_icon( 'share' ); ?>
 								<span class="share-btn__label" aria-live="polite"><?php esc_html_e( 'Share', 'versatile' ); ?></span>
 							</button>
 						</div>
@@ -147,7 +147,7 @@ if ( post_password_required() ) {
 		<?php if ( have_comments() ) : ?>
 			<div class="comments-header">
 				<h3 class="comments-title">
-					<i class="fas fa-comments"></i>
+					<?php versatile_icon( 'comments' ); ?>
 					<?php
 					$comment_count = get_comments_number();
 					if ( 1 === $comment_count ) {
@@ -166,7 +166,7 @@ if ( post_password_required() ) {
 					<span class="comments-count"><?php echo esc_html( get_comments_number() ); ?> <?php echo esc_html( _n( 'response', 'responses', get_comments_number(), 'versatile' ) ); ?></span>
 					<?php if ( comments_open() ) : ?>
 						<a href="#respond" class="scroll-to-form">
-							<i class="fas fa-reply"></i>
+							<?php versatile_icon( 'reply' ); ?>
 							<?php esc_html_e( 'Leave a Comment', 'versatile' ); ?>
 						</a>
 					<?php endif; ?>
@@ -209,7 +209,7 @@ if ( post_password_required() ) {
 
 		<?php if ( ! comments_open() && get_comments_number() && post_type_supports( get_post_type(), 'comments' ) ) : ?>
 			<div class="comments-closed">
-				<i class="fas fa-lock"></i>
+				<?php versatile_icon( 'lock' ); ?>
 				<p><?php esc_html_e( 'Comments are closed for this post.', 'versatile' ); ?></p>
 			</div>
 		<?php endif; ?>
@@ -228,7 +228,7 @@ if ( post_password_required() ) {
 				'title_reply_to'       => esc_html__( 'Leave a Reply to %s', 'versatile' ),
 				'cancel_reply_link'    => esc_html__( 'Cancel Reply', 'versatile' ),
 				'label_submit'         => esc_html__( 'Post Comment', 'versatile' ),
-				'submit_button'        => '<button type="submit" id="%2$s" class="%3$s btn btn-primary btn-lg"><i class="fas fa-paper-plane"></i> %4$s</button>',
+				'submit_button'        => '<button type="submit" id="%2$s" class="%3$s btn btn-primary btn-lg">' . versatile_get_icon_svg( 'paper-plane' ) . ' %4$s</button>',
 				'comment_notes_before' => '<div class="comment-notes"><p>' . esc_html__( 'Your email address will not be published. Required fields are marked *', 'versatile' ) . '</p></div>',
 				'comment_notes_after'  => '',
 				'fields'               => array(

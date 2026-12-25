@@ -7,58 +7,68 @@ The Versatile theme follows a professional, modular structure:
 ```
 versatile/
 ├── assets/                  # All static assets
-│   ├── css/                # Stylesheets
-│   ├── js/                 # JavaScript files
-│   ├── images/             # Images and icons
-│   └── fonts/              # Web fonts
+│   ├── css/
+│   │   ├── src/            # SCSS source (compiled to dist/)
+│   │   └── dist/           # Compiled stylesheets (loaded by the theme)
+│   ├── js/
+│   │   ├── src/            # JS source (bundled to dist/)
+│   │   └── dist/           # Bundled scripts (loaded by the theme)
+│   └── images/             # Placeholder art for block patterns
 ├── template-parts/         # Reusable template components
-├── inc/                    # PHP includes and functionality
+├── patterns/               # Block patterns (2 categories, 18 layouts)
+├── inc/                    # PHP includes (templates, icons, patterns, integrations)
 ├── docs/                   # Documentation
-└── build/                  # Build configuration
+└── build/                  # Build configuration (webpack, zip script)
 ```
+
+The theme loads only compiled files from `assets/css/dist/` and `assets/js/dist/`.
 
 ## Customization Methods
 
 ### 1. WordPress Customizer
 
-The easiest way to customize the theme:
+Go to **Appearance > Customize**. The theme adds these sections:
 
-1. Go to **Appearance > Customize**
-2. Available sections:
-   - **Site Identity**: Logo, colors, tagline
-   - **Header Settings**: Layout, navigation style
-   - **Footer Settings**: Widget areas, copyright
-   - **Typography**: Font choices and sizes
-   - **Layout**: Sidebar positions, container widths
+- **Social Media** — Facebook, Twitter, Instagram, LinkedIn, YouTube URLs
+- **Contact Info** — phone number, email address, physical address
+- **Color Schemes** — pick one of 11 predefined schemes, or *Custom* to set your own primary and secondary colors
+- **Typography** — Font Source: Google Fonts (Inter/Manrope) or system fonts (no external request)
+- **Header Options** — CTA button text and URL, show social links in the header, show social links in the mobile menu
+- **Footer Options** — copyright text, show/hide the theme credit
+
+Color scheme changes preview live (`postMessage` transport).
 
 ### 2. Child Theme (Recommended)
 
 Always use a child theme for customizations:
 
-```php
-<?php
-// style.css
+```css
+/* child/style.css */
 /*
 Theme Name: Versatile Child
 Template: versatile
 Version: 1.0.0
 */
+```
 
-@import url("../versatile/style.css");
-
-/* Your custom styles here */
+```php
+<?php
+// child/functions.php
+add_action( 'wp_enqueue_scripts', 'child_theme_styles' );
+function child_theme_styles() {
+    wp_enqueue_style( 'versatile-child', get_stylesheet_uri(), array(), wp_get_theme()->get( 'Version' ) );
+}
 ```
 
 ### 3. Custom CSS
 
-Add custom CSS via:
 - **Appearance > Customize > Additional CSS**
 - Child theme's `style.css`
 - Custom CSS plugin
 
 ### 4. Template Overrides
 
-Override template files in your child theme:
+Copy a template into your child theme, keeping the same relative path:
 
 ```
 child-theme/
@@ -69,35 +79,15 @@ child-theme/
 └── footer.php                    # Override footer
 ```
 
-## Development Setup
+## Developer Filters
 
-For advanced customization:
+The theme exposes a few extension points:
 
-### Install Dependencies
-
-```bash
-# Navigate to theme directory
-cd wp-content/themes/versatile
-
-# Install development dependencies
-npm install
-```
-
-### Available Scripts
-
-```bash
-# Build assets for production
-npm run build
-
-# Watch for changes during development
-npm run watch
-
-# Lint CSS and JavaScript
-npm run lint
-
-# Format code
-npm run format
-```
+| Filter | Purpose |
+|---|---|
+| `versatile_google_fonts_url` | Replace the Google Fonts CDN URL (e.g. self-hosted fonts) |
+| `versatile_content_width` | Override the global content width (default 1200) |
+| `versatile_is_commerce_flow_page` | Override cart/checkout/account page detection (sidebar removal) |
 
 ## SCSS Development
 
@@ -105,113 +95,69 @@ npm run format
 
 ```scss
 // assets/css/src/main.scss
-@import 'abstracts/variables';  // Colors, fonts, breakpoints
-@import 'abstracts/mixins';     // Reusable mixins
-@import 'base/reset';           // CSS reset
-@import 'components/buttons';   // Button styles
-@import 'layout/header';        // Header layout
-// ... more imports
+@use 'abstracts/variables';
+@use 'abstracts/mixins';
+@use 'abstracts/functions';
 ```
+
+- `abstracts/_variables.scss` — colors, fonts, breakpoints, spacing
+- `abstracts/_mixins.scss` — responsive and utility mixins
+- `abstracts/_functions.scss` — `rem()`, `spacer()`, `breakpoint()`
+- `components/_navigation.scss` — navigation styles
+- `skin/` — magazine and store skins
 
 ### Customizing Variables
 
-Edit `assets/css/src/abstracts/_variables.scss`:
+Edit `assets/css/src/abstracts/_variables.scss`, then rebuild:
 
 ```scss
 // Colors
-$primary-color: #your-color;
-$secondary-color: #your-secondary;
+$primary-color: #0f766e;
+$primary-hover: #115e59;
 
 // Typography
-$font-family-base: 'Your Font', sans-serif;
+$font-family-base: 'Inter', sans-serif;
 
-// Spacing
-$spacer: 1.5rem; // Adjust base spacing
+// Breakpoints
+$breakpoints: (...);
 ```
-
-## Responsive Design
-
-### Breakpoints
-
-Use predefined breakpoints:
-
-```scss
-.my-component {
-    padding: spacer(2);
-    
-    @include media-breakpoint-up(md) {
-        padding: spacer(4);
-    }
-    
-    @include media-breakpoint-up(lg) {
-        display: flex;
-    }
-}
-```
-
-### Available Breakpoints
-
-- `xs`: 0px
-- `sm`: 576px
-- `md`: 768px
-- `lg`: 992px
-- `xl`: 1200px
-- `xxl`: 1400px
-
-## Adding Custom Functionality
-
-### Child Theme Functions
-
-Add to child theme's `functions.php`:
-
-```php
-<?php
-// Enqueue additional styles
-function child_theme_styles() {
-    wp_enqueue_style('child-style', get_stylesheet_uri());
-}
-add_action('wp_enqueue_scripts', 'child_theme_styles');
-
-// Add custom post type
-function create_custom_post_type() {
-    register_post_type('portfolio',
-        array(
-            'labels' => array(
-                'name' => 'Portfolio',
-                'singular_name' => 'Portfolio Item'
-            ),
-            'public' => true,
-            'supports' => array('title', 'editor', 'thumbnail')
-        )
-    );
-}
-add_action('init', 'create_custom_post_type');
-```
-
-## Performance Optimization
-
-### Asset Building
 
 ```bash
-# Minify assets for production
-npm run build
-
-# Watch for changes during development
-npm run watch
+npm run build:css
 ```
 
-### Best Practices
+The block editor colors and presets are defined separately in `theme.json`.
 
-1. Use appropriate image sizes
-2. Implement lazy loading
-3. Enable caching plugins
-4. Optimize database queries
-5. Use WebP format for images
+## Available Scripts
+
+```bash
+npm run build        # Compile SCSS + bundle JS (production)
+npm run watch        # Watch both pipelines
+npm run lint         # stylelint + eslint + PHPCS
+npm run format       # Auto-fix CSS/JS
+npm run pot          # Regenerate languages/versatile.pot (WP-CLI)
+npm run zip          # Build, pot, and package release/versatile-<version>.zip
+composer test        # PHPUnit suite
+```
+
+## Block Patterns
+
+Two pattern categories ship with the theme:
+
+- **Versatile Sections** — hero, services, stats, testimonials, latest posts, CTA, newsletter, contact
+- **Versatile** — `personal-*` (home, intro, about, work, contact, blog) and `business-*` (home, hero, about, landing)
+
+Patterns use theme colors, typography, and spacing presets, so they restyle automatically when you switch color schemes. CTA buttons link to the `contact`-slug page when one exists, otherwise to the home page.
+
+## WooCommerce Customization
+
+- **Shop sidebar** — Customizer > WooCommerce > Product Catalog > Shop sidebar: built-in product filters, Shop Sidebar widgets, or none
+- **Sold out** — out-of-stock products get a "Sold out" badge and a "View product" button instead of the sale flash and "Read more"
+- Shop styles live in `assets/css/src/skin/_store.scss` (compiled to `dist/woocommerce.css`, loaded only on WooCommerce pages)
 
 ## Getting Help
 
 - Check theme documentation in `docs/`
 - Review code comments
-- Test in staging environment
+- Test in a staging environment
 - Use browser developer tools
-- Contact theme support if needed

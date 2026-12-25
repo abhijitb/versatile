@@ -29,12 +29,18 @@ function versatile_theme_support() {
 	add_theme_support( 'custom-padding' );
 
 	add_theme_support( 'editor-styles' );
-	add_editor_style(
-		array(
-			'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap',
-			'assets/css/dist/editor-style.css',
-		)
-	);
+
+	// Editor stylesheet plus the same fonts the front end uses. When the
+	// Customizer font source is 'system', skip the CDN and rely on the
+	// system font stacks declared in the stylesheets.
+	$editor_styles = array( 'assets/css/dist/editor-style.css' );
+	if ( 'google' === get_theme_mod( 'versatile_fonts_source', 'google' ) ) {
+		array_unshift(
+			$editor_styles,
+			apply_filters( 'versatile_google_fonts_url', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap' )
+		);
+	}
+	add_editor_style( $editor_styles );
 
 	add_theme_support(
 		'custom-logo',

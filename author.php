@@ -20,7 +20,7 @@ get_header(); ?>
 				
 				<div class="author-details">
 					<h1 class="author-name">
-						<i class="fas fa-user"></i>
+						<?php versatile_icon( 'user' ); ?>
 						<?php echo esc_html( get_the_author() ); ?>
 					</h1>
 					
@@ -33,7 +33,7 @@ get_header(); ?>
 					<div class="author-meta">
 						<div class="author-stats">
 							<span class="post-count">
-								<i class="fas fa-file-alt"></i>
+								<?php versatile_icon( 'file-alt' ); ?>
 								<?php
 								$post_count = count_user_posts( get_the_author_meta( 'ID' ) );
 								// translators: %s is the number of posts.
@@ -41,7 +41,7 @@ get_header(); ?>
 								?>
 							</span>
 							<span class="member-since">
-								<i class="fas fa-calendar-plus"></i>
+								<?php versatile_icon( 'calendar-plus' ); ?>
 								<?php
 								echo esc_html__( 'Member since', 'versatile' ) . ' ' . esc_html( gmdate( 'F Y', strtotime( get_the_author_meta( 'user_registered' ) ) ) );
 								?>
@@ -53,27 +53,27 @@ get_header(); ?>
 							<?php
 							$social_fields = array(
 								'url'       => array(
-									'icon'  => 'fas fa-globe',
+									'icon'  => 'globe',
 									'label' => 'Website',
 								),
 								'twitter'   => array(
-									'icon'  => 'fab fa-twitter',
+									'icon'  => 'twitter',
 									'label' => 'Twitter',
 								),
 								'facebook'  => array(
-									'icon'  => 'fab fa-facebook',
+									'icon'  => 'facebook',
 									'label' => 'Facebook',
 								),
 								'instagram' => array(
-									'icon'  => 'fab fa-instagram',
+									'icon'  => 'instagram',
 									'label' => 'Instagram',
 								),
 								'linkedin'  => array(
-									'icon'  => 'fab fa-linkedin',
+									'icon'  => 'linkedin',
 									'label' => 'LinkedIn',
 								),
 								'youtube'   => array(
-									'icon'  => 'fab fa-youtube',
+									'icon'  => 'youtube',
 									'label' => 'YouTube',
 								),
 							);
@@ -86,7 +86,7 @@ get_header(); ?>
 										$value = 'http://' . $value;
 									}
 									echo '<a href="' . esc_url( $value ) . '" target="_blank" rel="noopener" title="' . esc_attr( $data['label'] ) . '">';
-									echo '<i class="' . esc_attr( $data['icon'] ) . '"></i>';
+									versatile_icon( $data['icon'] );
 									echo '</a>';
 								}
 							}
@@ -178,18 +178,18 @@ get_header(); ?>
 									<div class="post-content">
 										<div class="post-meta">
 											<span class="post-date">
-												<i class="fas fa-calendar-alt"></i>
+												<?php versatile_icon( 'calendar-alt' ); ?>
 												<?php echo get_the_date(); ?>
 											</span>
 											<?php if ( has_category() ) : ?>
 												<span class="post-categories">
-													<i class="fas fa-folder"></i>
+													<?php versatile_icon( 'folder' ); ?>
 													<?php the_category( ', ' ); ?>
 												</span>
 											<?php endif; ?>
 											<?php if ( comments_open() || get_comments_number() ) : ?>
 												<span class="post-comments">
-													<i class="fas fa-comments"></i>
+													<?php versatile_icon( 'comments' ); ?>
 													<?php comments_number( '0', '1', '%' ); ?>
 												</span>
 											<?php endif; ?>
@@ -212,7 +212,7 @@ get_header(); ?>
 										<div class="post-footer">
 											<a href="<?php the_permalink(); ?>" class="read-more-btn">
 												<?php esc_html_e( 'Read More', 'versatile' ); ?>
-												<i class="fas fa-arrow-right"></i>
+												<?php versatile_icon( 'arrow-right' ); ?>
 											</a>
 											
 											<?php if ( has_tag() ) : ?>
@@ -243,8 +243,8 @@ get_header(); ?>
 							<?php
 							$pagination = paginate_links(
 								array(
-									'prev_text' => '<i class="fas fa-chevron-left"></i> ' . esc_html__( 'Previous', 'versatile' ),
-									'next_text' => esc_html__( 'Next', 'versatile' ) . ' <i class="fas fa-chevron-right"></i>',
+									'prev_text' => versatile_get_icon_svg( 'chevron-left' ) . ' ' . esc_html__( 'Previous', 'versatile' ),
+									'next_text' => esc_html__( 'Next', 'versatile' ) . ' ' . versatile_get_icon_svg( 'chevron-right' ),
 									'type'      => 'array',
 								)
 							);
@@ -262,7 +262,7 @@ get_header(); ?>
 					<?php else : ?>
 						<div class="no-posts-found">
 							<div class="no-posts-content">
-								<i class="fas fa-file-alt fa-3x"></i>
+								<?php versatile_icon( 'file-alt', array( 'class' => 'icon--3x' ) ); ?>
 								<h3><?php esc_html_e( 'No Posts Yet', 'versatile' ); ?></h3>
 <p>
 									<?php

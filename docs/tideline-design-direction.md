@@ -1,5 +1,7 @@
 # Tideline Direction — Implementation for Versatile
 
+> **Superseded.** This document describes an interim design direction (Fraunces serif headings, `main-styles.css` tokens). The theme has since moved to the magazine-grid direction: Inter/Manrope typography, `theme.json` presets, and SCSS-only tokens in `assets/css/src/abstracts/_variables.scss`. Kept for historical reference.
+
 ## 1. Token changes — `assets/css/src/main-styles.css` (`:root` block)
 
 ```css

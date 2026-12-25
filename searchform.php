@@ -18,7 +18,7 @@
 				title="<?php esc_attr_e( 'Search for:', 'versatile' ); ?>"
 				required>
 		<button type="submit" class="search-submit" title="<?php esc_attr_e( 'Search', 'versatile' ); ?>">
-			<i class="fas fa-search"></i>
+			<?php versatile_icon( 'search' ); ?>
 			<span class="screen-reader-text"><?php esc_html_e( 'Search', 'versatile' ); ?></span>
 		</button>
 	</div>
